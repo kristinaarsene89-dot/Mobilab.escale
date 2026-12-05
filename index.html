@@ -6,7 +6,6 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="media/s1.jpg">
 <style>
 :root{color-scheme:light;--bg:#fff;--stone:#f2f0ec;--ink:#0e1630;--mute:#5b6785;--rule:#dfe3ec;--blue:#1f4fff;--navy:#14294B;--teal:#16A3A3;--ice:#eaf1ff;--mint:#0e9f73;--mintbg:#dcf6ec;--coral:#d63a3f;--coralbg:#fde5e4;--amber:#a86500;--amberbg:#fff1d6;--night:#0a0f1c}
 *{box-sizing:border-box;min-width:0}
@@ -37,86 +36,13 @@ nav.top a:hover{color:var(--blue)}
 .facts div{background:#fff;border-radius:16px;padding:12px 14px}
 .facts b{display:block;font-size:22px;color:var(--navy);line-height:1.15}.facts span{font-size:13.5px;color:var(--mute)}
 
-/* ============ visite immersive ============ */
+/* ============ maquette 3D ============ */
 .visit{background:var(--night);color:#e8ecf6}
 .visit h2{color:#fff}.visit .mute{color:#a9b3cc}
-.htabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 14px}
-.htab{position:relative;border:0;border-radius:16px;overflow:hidden;cursor:pointer;padding:0;text-align:left;color:#fff;background:#1a2235;min-height:92px;isolation:isolate;transition:transform .25s,box-shadow .25s}
-.htab img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.55;transition:opacity .3s,transform .6s}
-.htab::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,15,28,.85),rgba(10,15,28,.25))}
-.htab span{display:block;padding:14px 16px}
-.htab b{display:flex;align-items:center;gap:8px;font-size:clamp(15px,1.6vw,19px)}
-.htab small{display:block;font-size:13px;color:#cfd7ea;margin-top:2px}
-.htab[aria-selected=true]{box-shadow:0 0 0 2px var(--teal)}
-.htab[aria-selected=true] img{opacity:.85;transform:scale(1.05)}
-.htab:hover img{opacity:.8}
-.sz{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--teal);color:#fff;font-size:13px;font-weight:800;flex:none}
-.immw{display:grid;grid-template-columns:minmax(0,1fr)}
-.imm{grid-area:1/1;position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#05070d;touch-action:pan-y;user-select:none;outline:none}
-.imm:fullscreen{border-radius:0;aspect-ratio:auto}
-.imm video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease;will-change:transform,opacity}
-.imm video.on{opacity:1}
-.imm .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,7,13,.55) 0,rgba(5,7,13,0) 22%,rgba(5,7,13,0) 55%,rgba(5,7,13,.78) 100%)}
-.bars{position:absolute;left:18px;right:18px;top:14px;display:flex;gap:6px;z-index:3}
-.bars button{flex:1;height:18px;border:0;background:none;padding:7px 0;cursor:pointer}
-.bars i{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden}
-.bars i::after{content:"";display:block;height:100%;width:var(--p,0%);background:#fff}
-.ihead{position:absolute;left:20px;top:40px;display:flex;align-items:center;gap:10px;z-index:3;text-shadow:0 1px 10px rgba(0,0,0,.5)}
-.ihead b{display:block;font-size:clamp(17px,2vw,24px);color:#fff;line-height:1.1}
-.ihead small{display:block;font-size:13px;color:#d9e0f0}
-.ihead .sz{width:34px;height:34px;font-size:16px;border-radius:10px}
-.dep{position:absolute;right:20px;top:40px;z-index:3;background:rgba(10,15,28,.62);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:9px 13px;display:grid;grid-template-columns:auto auto;gap:0 12px;align-items:center;color:#fff}
-.dep small{grid-column:1/-1;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#aebad6}
-.dep .ln{font-weight:700;font-size:14px}.dep .ln span{display:inline-block;background:var(--teal);border-radius:6px;padding:0 6px;margin-right:6px}
-.dep .mn{font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;text-align:right;line-height:1.2}
-.dep .mn.tick{animation:tick .5s}
-@keyframes tick{0%{transform:translateY(-6px);opacity:0}100%{transform:none;opacity:1}}
-.notif{position:absolute;right:20px;top:110px;z-index:4;width:min(360px,60%);background:rgba(255,255,255,.95);color:#111827;border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 12px;align-items:center;box-shadow:0 12px 40px rgba(0,0,0,.35);transform:translateY(-14px) scale(.96);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .35s;pointer-events:none}
-.notif.show{transform:none;opacity:1}
-.notif .ic{grid-row:1/3;width:40px;height:40px;border-radius:11px;background:var(--navy);display:grid;place-items:center}
-.notif b{font-size:14px;color:var(--navy)}.notif b small{float:right;font-weight:400;color:#6b7280}
-.notif span{font-size:14.5px;font-weight:500}
-.icap{grid-area:1/1;align-self:end;z-index:3;padding:0 20px 64px;max-width:640px;pointer-events:none;color:#fff}
-.icap .k{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--teal);text-transform:uppercase}
-.icap h3{font-size:clamp(20px,2.4vw,30px);margin:4px 0 6px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)}
-.icap p{margin:0;font-size:clamp(14px,1.25vw,16.5px);color:#e5eaf5;text-shadow:0 1px 10px rgba(0,0,0,.6)}
-.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chips2 span{font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.14);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);color:#fff}
-.icap>*{transition:opacity .5s,transform .5s}
-.icap.out>*{opacity:0;transform:translateY(10px)}
-.icap.in>*{animation:rise .6s both}.icap.in>*:nth-child(2){animation-delay:.07s}.icap.in>*:nth-child(3){animation-delay:.14s}.icap.in>*:nth-child(4){animation-delay:.24s}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.ctl{position:absolute;right:16px;bottom:16px;display:flex;gap:6px;z-index:4}
-.ctl button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(10,15,28,.55);backdrop-filter:blur(8px);color:#fff;cursor:pointer;display:grid;place-items:center}
-.ctl button:hover{background:rgba(255,255,255,.2)}
-.ctl svg{width:18px;height:18px;fill:currentColor}
-.tap{position:absolute;top:70px;bottom:70px;width:22%;z-index:2;border:0;background:none;cursor:pointer}
-.tap.l{left:0;cursor:w-resize}.tap.r{right:0;cursor:e-resize}
-.rail{display:flex;gap:10px;overflow-x:auto;padding:14px 2px 6px;scroll-snap-type:x mandatory;scrollbar-width:thin}
-.rail button{flex:0 0 clamp(150px,18%,210px);scroll-snap-align:start;border:0;background:#141b2c;border-radius:14px;overflow:hidden;padding:0;cursor:pointer;text-align:left;color:#dfe5f3;position:relative;transition:transform .25s,background .25s}
-.rail button:hover{transform:translateY(-2px)}
-.rail img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;opacity:.7;transition:opacity .3s}
-.rail button[aria-current=true]{background:#1d2742;box-shadow:0 0 0 2px var(--teal)}
-.rail button[aria-current=true] img{opacity:1}
-.rail span{display:block;padding:8px 10px 10px;font-size:13.5px;font-weight:600;line-height:1.3}
-.rail em{position:absolute;left:8px;top:8px;font-style:normal;font-size:11px;font-weight:800;background:rgba(10,15,28,.7);border-radius:6px;padding:1px 6px}
-.hfacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
-.hfacts div{background:#141b2c;border-radius:14px;padding:12px 14px;animation:rise .5s both}
-.hfacts b{display:block;color:#fff;font-size:14px;margin-bottom:2px}.hfacts span{font-size:13.5px;color:#b8c2da}
-.disc2{font-size:12.5px;color:#8f9ab6;margin-top:12px}
-@media(max-width:860px){.hfacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:720px){
-  nav.top .wrap{gap:0 14px}nav.top a{font-size:14px;padding:2px 0 6px}.brand{width:100%;font-size:21px}
-  .htabs{grid-template-columns:minmax(0,1fr)}.htab{min-height:64px}
-  .imm{aspect-ratio:4/5;border-radius:18px}
-  .icap{grid-area:2/1;padding:14px 2px 0;max-width:none}
-  .icap h3,.icap p{text-shadow:none}.chips2 span{background:#1d2742}
-  .ihead{top:36px;left:14px}.dep{top:auto;bottom:16px;left:14px;right:auto}
-  .notif{top:96px;right:12px;width:calc(100% - 24px)}
-  .ctl{right:12px;bottom:12px}.ctl .fs{display:none}
-  .hfacts{grid-template-columns:minmax(0,1fr)}
-}
-
+.stage3d{position:relative;margin-top:16px;border-radius:22px;overflow:hidden;background:#0a0f1c;height:min(82vh,820px);min-height:520px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.stage3d iframe{border:0;width:100%;height:100%;display:block}
+.vtips{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px;color:#b8c2da}.vtips a{color:#9fd8d8;font-weight:600}
+@media(max-width:720px){.stage3d{height:78vh;min-height:460px;border-radius:16px}}
 /* ============ simulateur ============ */
 .sgrid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:980px){.sgrid{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}}
@@ -186,7 +112,7 @@ footer b{color:#fff}
   <div>
     <h1>Et si attendre devenait une escale ?</h1>
     <p class="lede">Eskale transforme l'attente en un moment sûr et utile. Quand un train a du retard, votre bus vous attend si l'écart est de 3 minutes ou moins ; sinon un lieu Eskale vous accueille au chaud, vous informe en temps réel et vous prévient quand partir.</p>
-    <div class="cta"><a class="btn" href="#visite">▶ Entrer dans un Eskale</a><a class="btn ghost" href="#trajet">Tester mon trajet</a></div>
+    <div class="cta"><a class="btn" href="#visite">▶ Visiter en 3D</a><a class="btn ghost" href="#trajet">Tester mon trajet</a></div>
   </div>
   <div class="facts">
     <div><b>Point Eskale</b><span>dans les villages : le café ou le bar du coin, équipé et labellisé</span></div>
@@ -197,31 +123,10 @@ footer b{color:#fff}
 </div></header>
 
 <section class="band visit" id="visite"><div class="wrap">
-  <h2>Entrez dans les trois Eskale</h2>
-  <p class="mute">Une visite guidée, plan par plan, comme si vous y étiez. Choisissez un lieu, avancez à votre rythme ou laissez la visite défiler.</p>
-  <div class="htabs" role="tablist" id="htabs"></div>
-  <div class="immw">
-    <div class="imm" id="imm" tabindex="0" aria-roledescription="visite" aria-label="Visite immersive">
-      <video id="va" muted playsinline preload="auto" disablepictureinpicture></video>
-      <video id="vb" muted playsinline preload="auto" disablepictureinpicture></video>
-      <div class="shade"></div>
-      <button class="tap l" id="tapL" aria-label="Plan précédent"></button><button class="tap r" id="tapR" aria-label="Plan suivant"></button>
-      <div class="bars" id="bars"></div>
-      <div class="ihead"><span class="sz" id="isz">S</span><div><b id="iname"></b><small id="iwhere"></small></div></div>
-      <div class="dep" id="dep" aria-live="off"><small>Prochain départ</small><span class="ln" id="dln"></span><span class="mn" id="dmn"></span></div>
-      <div class="notif" id="notif" aria-hidden="true"><span class="ic"><svg width="22" height="26" viewBox="-30 -42 60 76"><path d="M0 30C-6 22-26 4-26-12a26 26 0 0 1 52 0C26 4 6 22 0 30z" fill="#fff"/><circle cy="-12" r="15" fill="#14294B"/><path d="M-7-12l5 6 10-11" stroke="#16A3A3" stroke-width="5" fill="none" stroke-linecap="round"/></svg></span><b>eskale <small>maintenant</small></b><span id="ntext"></span></div>
-      <div class="ctl">
-        <button id="bPrev" aria-label="Plan précédent"><svg viewBox="0 0 24 24"><path d="M15.5 5 8.5 12l7 7-1.6 1.6L5.3 12l8.6-8.6z"/></svg></button>
-        <button id="bPlay" aria-label="Pause"><svg viewBox="0 0 24 24" id="iPlay"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg></button>
-        <button id="bNext" aria-label="Plan suivant"><svg viewBox="0 0 24 24"><path d="m8.5 5 7 7-7 7 1.6 1.6 8.6-8.6-8.6-8.6z"/></svg></button>
-        <button id="bFs" class="fs" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM4 15h2v3h3v2H4zm14 3v-3h2v5h-5v-2z"/></svg></button>
-      </div>
-    </div>
-    <div class="icap" id="icap" aria-live="polite"></div>
-  </div>
-  <div class="rail" id="rail" aria-label="Plans de la visite"></div>
-  <div class="hfacts" id="hfacts"></div>
-  <p class="disc2">Plans issus du film de présentation eskale (images de synthèse). Lieux, horaires et équipements présentés à titre de concept.</p>
+  <h2>Entrez dans les trois Eskale, en 3D</h2>
+  <p class="mute">Une vraie maquette 3D : le café du village, l'agence Keolis et le pôle neuf. Tournez autour, entrez, visitez à pied, de jour comme le soir.</p>
+  <div class="stage3d"><iframe src="hub.html?h=S" title="Maquette 3D des lieux Eskale" loading="lazy" allow="fullscreen" allowfullscreen></iframe></div>
+  <div class="vtips"><span>Glisser : tourner · Clic droit ou deux doigts : déplacer · Molette ou pincer : zoomer</span><span>« À pied » : flèches ou ZQSD</span><a href="hub.html" target="_blank" rel="noopener">Ouvrir en plein écran ↗</a></div>
 </div></section>
 
 <section class="band" id="trajet"><div class="wrap">
@@ -261,77 +166,6 @@ footer b{color:#fff}
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/* =================== VISITE IMMERSIVE =================== */
-// f : plan vidéo ; z : cadrage du lent travelling (origine, translation en %) ; n : notification affichée sur ce plan
-const HUBS = [
- { k: "S", thumb: "s3", name: "Point Eskale", sub: "Le café du village", where: "Dans les villages · un commerce partenaire", dep: ["Car 400", "Vence", 14],
-   facts: [["Où", "Le café, le bar ou le tabac du village, à moins de 100 m de l'arrêt."], ["Quand", "Aux horaires du commerce, calés sur les derniers passages."], ["Équipement", "Prises, Wi-Fi, écran des départs, borne visio Keolis."], ["Pour le commerce", "Indemnisé par Keolis ; pour vous, inclus dans le titre."]],
-   ch: [{ f: "s1", t: "Le café en face de l'arrêt", p: "Le soir, l'arrêt est désert et froid. En face, la vitrine du café du village est allumée : c'est le Point Eskale.", c: ["À 50 m de l'arrêt", "Vitrine éclairée"], z: ["60% 45%", -1.5, 0] },
-        { f: "s2", t: "On pousse la porte", p: "Pas besoin de consommer pour entrer : le label Eskale sur la vitrine signale un lieu d'attente ouvert à tous les voyageurs.", c: ["Accès libre", "Label sur la vitrine"], z: ["50% 40%", 0, 0] },
-        { f: "s3", t: "Un accueil humain", p: "Le gérant, formé avec Keolis, accueille, sert une boisson chaude et sait où en est votre car.", c: ["Gérant partenaire", "Boisson chaude"], z: ["40% 40%", 1, 0] },
-        { f: "s4", t: "Recharger son téléphone", p: "Des prises au comptoir : plus de téléphone éteint, plus d'attente sans information.", c: ["Prises au comptoir", "Wi-Fi"], z: ["55% 50%", 0, -1] },
-        { f: "s5", t: "Les départs en temps réel", p: "L'écran affiche les prochains passages ; la borne visio relie à un agent Keolis à distance, même tard le soir.", c: ["Écran des départs", "Borne visio Keolis"], z: ["70% 40%", -1, 0], n: "Votre car arrive dans 12 min" }] },
- { k: "M", thumb: "m2", name: "Agence Eskale", sub: "Votre agence Keolis", where: "Dans les villes moyennes · près de la gare routière", dep: ["Car 59", "quai 2", 16],
-   facts: [["Où", "L'agence commerciale Keolis existante, près de la gare routière."], ["Quand", "Guichet aux heures de bureau ; attente ouverte jusqu'au dernier départ."], ["Accès", "Avec votre titre de transport ou le QR de l'application."], ["Sécurité", "Vidéoprotection et agent de présence le soir."]],
-   ch: [{ f: "m1", t: "L'agence Keolis, le soir", p: "Il est tard, la rue est calme. L'agence Keolis, à deux pas de la gare routière, reste éclairée.", c: ["Près de la gare routière", "Façade éclairée"], z: ["35% 55%", 1, 0] },
-        { f: "m2", t: "Guichet fermé, attente ouverte", p: "Le guichet de vente a baissé son rideau, mais l'espace d'attente, séparé, reste ouvert jusqu'au dernier départ.", c: ["Espace séparé du guichet", "Jusqu'au dernier départ"], z: ["60% 50%", -1, 0] },
-        { f: "m3", t: "On entre avec son titre", p: "Un scan du titre de transport ou du QR de l'application ouvre la porte : l'espace est réservé aux voyageurs.", c: ["QR ou titre", "Vidéoprotection"], z: ["65% 50%", 0, 0] },
-        { f: "m4", t: "Un espace d'attente sûr", p: "Sièges, écrans des départs, agent de présence : on attend au chaud, en sécurité, sans rester sur le trottoir.", c: ["Écrans des départs", "Agent de présence"], z: ["50% 45%", 0, 0] },
-        { f: "m5", t: "Un en-cas, une prise", p: "Distributeur, fontaine à eau et prises à chaque rangée de sièges. L'écran annonce le car.", c: ["Distributeur", "Prises USB"], z: ["45% 40%", 0, -1], n: "Votre car part dans 8 min, quai 2" },
-        { f: "m6", t: "Rejoindre le quai au bon moment", p: "L'application prévient quand partir : le quai est à deux minutes à pied.", c: ["Alerte « c'est l'heure »", "Quai à 2 min"], z: ["50% 50%", 0, 0] }] },
- { k: "L", thumb: "l1", name: "Pôle Eskale", sub: "Un bâtiment neuf", where: "Dans les grandes villes · au cœur du pôle d'échanges", dep: ["Tram L2", "Aéroport", 9],
-   facts: [["Où", "Un bâtiment neuf, vitré, relié directement au tram, aux trains et aux bus."], ["Quand", "Du premier au dernier départ, 7 jours sur 7."], ["Services", "Agent Eskale, café, casiers, espace de travail, Wi-Fi rapide."], ["Pour tous", "Accessible PMR, accès libre, inclus dans le titre."]],
-   ch: [{ f: "l1", t: "Un hall ouvert sur les quais", p: "Un bâtiment neuf, lumineux, relié directement au tram et aux trains. On y entre en continu, sans badge.", c: ["Accès direct aux quais", "Accessible PMR"], z: ["50% 45%", 0, 0] },
-        { f: "l2", t: "Un agent Eskale vous oriente", p: "En cas de retard, l'agent Eskale propose une solution : correspondance retenue, autre ligne ou temps à profiter.", c: ["Agent Eskale", "Solution en cas de retard"], z: ["45% 40%", 1, 0] },
-        { f: "l3", t: "Casiers et espace de travail", p: "On dépose son sac dans un casier et on travaille au calme : postes, prises, Wi-Fi rapide.", c: ["Casiers", "Coworking", "Wi-Fi rapide"], z: ["60% 45%", -1, 0] },
-        { f: "l4", t: "Un salon face aux quais", p: "Café à la main, on voit son tram arriver. L'application prévient au bon moment.", c: ["Café", "Vue sur les quais"], z: ["50% 50%", 0, 0], n: "Votre tram arrive dans 5 min" }] }];
-const SVG_PLAY = '<path d="M8 5v14l11-7z"/>', SVG_PAUSE = '<path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/>';
-const CH_MS = 7200, RATE = 0.82;
-const vids = [$("#va"), $("#vb")]; let front = 0, H = 0, C = 0, playing = true, visible = false, started = false, acc = 0, t0 = 0, kb = null, ntimer = 0;
-$("#htabs").innerHTML = HUBS.map((h, i) => `<button class="htab" role="tab" aria-selected="${i === 0}" data-h="${i}"><img src="media/${h.thumb}.jpg" alt="" loading="lazy"><span><b><i class="sz">${h.k}</i>${h.name}</b><small>${h.sub}</small></span></button>`).join("");
-$("#htabs").onclick = (e) => { const b = e.target.closest(".htab"); if (b) go(+b.dataset.h, 0, true); };
-function hubUI() { const h = HUBS[H];
-  $$(".htab").forEach((b, i) => b.setAttribute("aria-selected", i === H));
-  $("#isz").textContent = h.k; $("#iname").textContent = h.name; $("#iwhere").textContent = h.where;
-  $("#bars").innerHTML = h.ch.map((c, i) => `<button aria-label="Plan ${i + 1} : ${esc(c.t)}" data-c="${i}"><i></i></button>`).join("");
-  $("#rail").innerHTML = h.ch.map((c, i) => `<button data-c="${i}"><em>${String(i + 1).padStart(2, "0")}</em><img src="media/${c.f}.jpg" alt="" loading="lazy"><span>${esc(c.t)}</span></button>`).join("");
-  $("#hfacts").innerHTML = h.facts.map(([a, b], i) => `<div style="animation-delay:${i * .06}s"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join(""); }
-const pick = (e) => { const b = e.target.closest("[data-c]"); if (b) go(H, +b.dataset.c, true); };
-$("#bars").onclick = pick; $("#rail").onclick = pick;
-function go(h, c, user) {
-  const newHub = h !== H || !$("#bars").children.length; H = h; C = c; if (newHub) hubUI();
-  const ch = HUBS[H].ch[C], v = vids[1 - front], old = vids[front];
-  v.poster = `media/${ch.f}.jpg`; v.src = `media/${ch.f}.mp4`; v.defaultPlaybackRate = RATE; v.playbackRate = RATE;
-  if (kb) kb.cancel();
-  const [o, dx, dy] = ch.z; v.style.transformOrigin = o;
-  kb = RM ? null : v.animate([{ transform: "scale(1.02) translate(0,0)" }, { transform: `scale(1.10) translate(${dx}%,${dy}%)` }], { duration: CH_MS + 1200, easing: "cubic-bezier(.3,0,.7,1)", fill: "forwards" });
-  if (playing && visible) v.play().catch(() => {}); else if (kb) kb.pause();
-  v.classList.add("on"); old.classList.remove("on"); const o2 = old; setTimeout(() => { if (!o2.classList.contains("on")) o2.pause(); }, 950); front = 1 - front;
-  const cap = $("#icap"); cap.className = "icap out";
-  setTimeout(() => { cap.innerHTML = `<span class="k">${HUBS[H].name} · ${String(C + 1).padStart(2, "0")} / ${String(HUBS[H].ch.length).padStart(2, "0")}</span><h3>${esc(ch.t)}</h3><p>${esc(ch.p)}</p><div class="chips2">${ch.c.map((x) => `<span>${esc(x)}</span>`).join("")}</div>`; cap.className = "icap in"; }, user ? 120 : 260);
-  $$("#rail button").forEach((b, i) => { b.setAttribute("aria-current", i === C); if (i === C && user !== "init") b.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }); });
-  const [ln, dst, m0] = HUBS[H].dep; $("#dln").innerHTML = `<span>${esc(ln)}</span>${esc(dst)}`; const mn = $("#dmn"); mn.textContent = `${Math.max(2, m0 - C * 2)} min`; mn.classList.remove("tick"); void mn.offsetWidth; mn.classList.add("tick");
-  clearTimeout(ntimer); $("#notif").classList.remove("show"); if (ch.n) { $("#ntext").textContent = ch.n; ntimer = setTimeout(() => $("#notif").classList.add("show"), 1400); }
-  acc = 0; t0 = performance.now(); bars(0);
-  // précharge le plan suivant
-  const nx = next(H, C); const pre = new Image(); pre.src = `media/${HUBS[nx[0]].ch[nx[1]].f}.jpg`; }
-function next(h, c) { return c + 1 < HUBS[h].ch.length ? [h, c + 1] : [(h + 1) % HUBS.length, 0]; }
-function prev(h, c) { return c > 0 ? [h, c - 1] : [(h + HUBS.length - 1) % HUBS.length, HUBS[(h + HUBS.length - 1) % HUBS.length].ch.length - 1]; }
-function bars(p) { $$("#bars i").forEach((el, i) => el.style.setProperty("--p", i < C ? "100%" : i === C ? (p * 100).toFixed(1) + "%" : "0%")); }
-function elapsed() { return acc + (playing && visible ? performance.now() - t0 : 0); }
-function loop() { const e = elapsed(); bars(Math.min(1, e / CH_MS)); if (e >= CH_MS && playing && visible) go(...next(H, C)); requestAnimationFrame(loop); }
-function setPlay(p) { if (p === playing) return; if (!p) acc = elapsed(); else t0 = performance.now(); playing = p; resume(); $("#iPlay").innerHTML = p ? SVG_PAUSE : SVG_PLAY; $("#bPlay").setAttribute("aria-label", p ? "Pause" : "Lecture"); }
-function resume() { const v = vids[front]; if (playing && visible) { v.play().catch(() => {}); kb && kb.play(); } else { v.pause(); kb && kb.pause(); } }
-$("#bPlay").onclick = () => setPlay(!playing);
-$("#bNext").onclick = $("#tapR").onclick = () => go(...next(H, C), true);
-$("#bPrev").onclick = $("#tapL").onclick = () => go(...prev(H, C), true);
-$("#bFs").onclick = () => { const el = $("#imm"); document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen && el.requestFullscreen().catch(() => {}); };
-$("#imm").addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go(...next(H, C), true); else if (e.key === "ArrowLeft") go(...prev(H, C), true); else if (e.key === " ") { e.preventDefault(); setPlay(!playing); } });
-let sx = null; $("#imm").addEventListener("pointerdown", (e) => sx = e.clientX); $("#imm").addEventListener("pointerup", (e) => { if (sx !== null && Math.abs(e.clientX - sx) > 50) go(...(e.clientX < sx ? next : prev)(H, C), true); sx = null; });
-new IntersectionObserver(([en]) => { const was = visible; visible = en.isIntersecting; if (visible && !was) t0 = performance.now(); if (!visible && was) acc += performance.now() - t0; if (visible && !started) { started = true; go(0, 0, "init"); } else resume(); }, { threshold: .35 }).observe($("#imm"));
-document.addEventListener("visibilitychange", () => { if (document.hidden && playing) setPlay(false); });
-hubUI(); requestAnimationFrame(loop);
 
 /* =================== SIMULATEUR DE TRAJET (réseaux simplifiés, horaires fictifs) =================== */
 // lignes : [id, nom, mode, couleur, [arrêts], [durées entre arrêts], fréquence pointe/creuse/soir (min), décalage du premier départ]
