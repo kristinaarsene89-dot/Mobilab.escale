@@ -335,7 +335,7 @@ export class HubApp {
     this.listeners = {}; this.sel = null; this.selZone = null; this.follow = false; this.tween = null;
     canvas.addEventListener("pointerdown", (e) => { this._down = [e.clientX, e.clientY]; });
     canvas.addEventListener("pointerup", (e) => { if (this._down && Math.hypot(e.clientX - this._down[0], e.clientY - this._down[1]) < 5) this.click(e); });
-    this.controls.addEventListener("start", () => { if (this.tween) this.tween = null; });
+    this.controls.addEventListener("start", () => { this.tween = null; this.shot = null; });
   }
   on(ev, f) { (this.listeners[ev] = this.listeners[ev] || []).push(f); } emit(ev, d) { (this.listeners[ev] || []).forEach((f) => f(d)); }
   load(key) {
@@ -491,11 +491,21 @@ export class HubApp {
   resetCamera(instant) { const h = this.home, D = this.homeDist(), p = new THREE.Vector3(h.target.x + D * Math.cos(h.el) * Math.sin(h.az), h.target.y + D * Math.sin(h.el), h.target.z + D * Math.cos(h.el) * Math.cos(h.az));
     this.follow = false; if (instant) { this.camera.position.copy(p); this.controls.target.copy(h.target); this.controls.update(); this.tween = null; } else this.tween = { t: 0, ft: this.controls.target.clone(), tt: h.target.clone(), fp: this.camera.position.clone(), tp: p }; }
   setFollow(on) { this.follow = !!on && !!this.sel; if (this.follow) { const a = this.sel; this.flyTo(new THREE.Vector3(a.pos.x, 1, a.pos.z), this.mob ? 12 : 9); } }
+  // plan de caméra de la visite : on rejoint le point de départ, puis balayage lent autour de l'espace (azimut et hauteur)
+  sph(t, d, az, el) { return new THREE.Vector3(t.x + d * Math.cos(el) * Math.sin(az), t.y + d * Math.sin(el), t.z + d * Math.cos(el) * Math.cos(az)); }
+  shotTo(target, dist, az0, az1, el0, el1, dur) { this.tween = { t: 0, dur: 1.6, ft: this.controls.target.clone(), tt: target.clone(), fp: this.camera.position.clone(), tp: this.sph(target, dist, az0, el0) };
+    this.shot = { target: target.clone(), dist, az0, az1, el0, el1, t: 0, dur }; }
+  // meilleur angle pour regarder un espace : là où le sol est dégagé devant lui, de préférence proche de l'orientation habituelle de la maquette
+  bestView(z) { const nav = this.H.nav, ha = this.home.az; let best = 0, bs = -9;
+    for (let k = 0; k < 36; k++) { const az = k * Math.PI / 18, sx = Math.sin(az), sz = Math.cos(az); let free = 0, n = 0; for (let r = .8; r <= 6; r += .25) { n++; if (nav.free(z.cx + sx * r, z.cz + sz * r)) free++; }
+      const d = Math.atan2(Math.sin(az - ha), Math.cos(az - ha)), sc = free / n + .45 * Math.cos(d); if (sc > bs) { bs = sc; best = az; } } return best; }
   // vol vers un point de vue choisi (azimut, élévation), plus lent et plus doux que flyTo
   flyView(target, dist, az, el, dur = 1.6) { const p = new THREE.Vector3(target.x + dist * Math.cos(el) * Math.sin(az), target.y + dist * Math.sin(el), target.z + dist * Math.cos(el) * Math.cos(az));
     this.tween = { t: 0, dur, ft: this.controls.target.clone(), tt: target.clone(), fp: this.camera.position.clone(), tp: p }; }
   resize(w, h) { const a0 = this.camera.aspect; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); if (this.H && Math.abs(a0 - w / h) > .3 && !this.sel) this.resetCamera(true); }
   render(dt) { if (this.tween) { const tw = this.tween; tw.t = Math.min(1, tw.t + dt / (tw.dur || .9)); const e = tw.t < .5 ? 4 * tw.t ** 3 : 1 - (-2 * tw.t + 2) ** 3 / 2; this.controls.target.lerpVectors(tw.ft, tw.tt, e); this.camera.position.lerpVectors(tw.fp, tw.tp, e); if (tw.t >= 1) this.tween = null; }
+    else if (this.shot) { const s = this.shot; s.t = Math.min(1, s.t + dt / s.dur); const e = s.t < .5 ? 2 * s.t * s.t : 1 - (-2 * s.t + 2) ** 2 / 2;
+      this.camera.position.copy(this.sph(s.target, s.dist, s.az0 + (s.az1 - s.az0) * e, s.el0 + (s.el1 - s.el0) * e)); this.controls.target.copy(s.target); if (s.t >= 1) this.shot = null; }
     this.controls.update(); this.cutaway(dt); this.renderer.render(this.H.scene, this.camera); }
   cutaway(dt) { const cp = this.camera.position, el = Math.atan2(cp.y - this.controls.target.y, Math.hypot(cp.x - this.controls.target.x, cp.z - this.controls.target.z));
     for (const c of this.H.cut) { const dx = cp.x - c.mx, dz = cp.z - c.mz, d = Math.hypot(dx, dz) || 1, f = (dx * c.nx + dz * c.nz) / d;
@@ -518,9 +528,9 @@ const LAYOUTS = {
         { type: "glass", pts: [[4.9, 8], [8.5, 8], ...arc(8.5, 6.5, 1.5, 90, 0, 6), [10, 5.2]] },
         { type: "solid", pts: [[10, 5.2], [10, 2.6]] }, { type: "solid", pts: [[10, 1.2], [10, 0]] },
         { type: "solid", pts: [[6.6, 0], [6.6, 3.4], [8.0, 3.4]], accent: true }, { type: "solid", pts: [[9.3, 3.4], [10, 3.4]], accent: true } ], staff: [[8.0, 3.4, 9.3, 3.4], [10, 1.2, 10, 2.6]],
-      zones: [ { n: 1, name: "Entrée", cat: "v", rect: [3.3, 7.0, 4.9, 8.8], fn: "Porte vitrée automatique depuis le parvis ; l'accès au Hub est libre." },
+      zones: [ { n: 1, view: [20, 1.05], name: "Entrée", cat: "v", rect: [3.3, 7.0, 4.9, 8.8], fn: "Porte vitrée automatique depuis le parvis ; l'accès au Hub est libre." },
         { n: 2, name: "Comptoir du café · borne visio", cat: "v", rect: [.3, .3, 4.4, 3.9], fn: "Le bar du café-tabac et ses toilettes, avec l'écran d'horaires détaillés, le bouton d'alerte et la borne Eskale : un conseiller répond en visio, aide les personnes à mobilité réduite et prend en charge les correspondances menacées." },
-        { n: 3, name: "Salle du café", cat: "v", rect: [3.6, 3.9, 7.2, 7.0], fn: "Tables bistrot pour attendre au chaud avec un café ; prises et Wi-Fi." },
+        { n: 3, view: [70, 1.0], name: "Salle du café", cat: "v", rect: [3.6, 3.9, 7.2, 7.0], fn: "Tables bistrot pour attendre au chaud avec un café ; prises et Wi-Fi." },
         { n: 4, name: "Écran temps réel", cat: "v", rect: [8.1, 3.7, 9.9, 5.1], fn: "Prochains départs train, tram, bus et car, avec le statut « garanti »." },
         { n: 5, name: "Colis, casiers et distributeur", cat: "v", rect: [6.6, 3.5, 8.1, 5.0], fn: "Retrait de colis, consigne à bagages, boissons." },
         { n: 6, name: "Espace conducteurs", cat: "p", rect: [6.7, .1, 9.9, 3.3], fn: "Arrière-salle réservée au personnel : pause, café, casiers. Accès direct depuis l'extérieur par la porte de service." },
@@ -562,7 +572,7 @@ const LAYOUTS = {
         { n: 6, name: "Espace de travail", cat: "v", rect: [12.9, .7, 17.2, 9.4], fn: "Postes individuels et table partagée pour travailler pendant l'attente." },
         { n: 7, name: "Colis et distributeurs", cat: "v", rect: [9.6, .1, 12.4, 1.6], fn: "Retrait de colis, casiers, café et snacks." },
         { n: 8, name: "Espace conducteurs", cat: "p", rect: [17.5, .1, 19.9, 5.9], fn: "Salle de pause et coin repas, toilettes et casiers, relève à l'abri ; porte de service." },
-        { n: 9, name: "Parking vélos", cat: "v", rect: [20.8, 6.8, 24.8, 11.6], fn: "Abri couvert avec arceaux." } ],
+        { n: 9, view: [50, .42], name: "Parking vélos", cat: "v", rect: [20.8, 6.8, 24.8, 11.6], fn: "Abri couvert avec arceaux." } ],
       spawn: { v: [[8.5, 15.0, 12, .6], [-2.8, 8, 0, 4], [24.8, 13.8, 1, 1]], p: [[24.6, 2.7, 0, 1.2]] },
       population: { v: 20, p: 5, a: 1 }, doors: [{ a: [4.4, 12], b: [5.8, 12] }, { a: [11.0, 12], b: [12.8, 12], gate: [13.35, 11.0] }],
       night: { closed: [1, 2, 3], shutters: [[4.4, 12.16, 5.8, 12.16, 0, 3.0, "Hub Eskale à côté →"], [2.9, 2.64, 6.5, 2.64, 1.08, 2.7]],
@@ -605,16 +615,16 @@ const LAYOUTS = {
         { type: "glass", pts: [[0, 1], [0, 11], ...arc(3, 11, 3, 180, 90, 8).slice(1), [11.4, 14]] }, { type: "glass", pts: [[13.4, 14], [27, 14], ...arc(27, 11, 3, 90, 0, 8).slice(1)] }, { type: "solid", pts: [[30, 11], [30, 0]] },
         { type: "solid", pts: [[0, 6.6], [5.6, 6.6]] }, { type: "solid", pts: [[7.2, 6.6], [8, 6.6], [8, 4.2]] }, { type: "glass", pts: [[8, 4.2], [8, .3]] },
         { type: "solid", pts: [[14.2, 0], [14.2, 3.6], [16.2, 3.6]], accent: true }, { type: "solid", pts: [[17.6, 3.6], [19.4, 3.6], [19.4, 0]], accent: true } ], staff: [[16.2, 3.6, 17.6, 3.6], [17.4, 0, 18.8, 0]],
-      zones: [ { n: 1, name: "Entrée", cat: "v", rect: [11.4, 12.6, 13.4, 14.6], fn: "Grande entrée vitrée sur le parvis ; accès libre." },
+      zones: [ { n: 1, view: [200, .6], name: "Entrée", cat: "v", rect: [11.4, 12.6, 13.4, 14.6], fn: "Grande entrée vitrée sur le parvis ; accès libre." },
         { n: 2, name: "Conseiller en visio", cat: "v", rect: [10.9, 7.8, 14.1, 11.2], fn: "Sans agent sur place : bornes visio avec un conseiller, bouton d'alerte et caméras avec IA." },
         { n: 3, name: "Salon d'attente", cat: "v", rect: [14.3, 4.6, 19.8, 11.4], fn: "Canapés et fauteuils au centre du Hub, prises et Wi-Fi." },
         { n: 4, name: "Espace de travail", cat: "v", rect: [20.3, 4.8, 25.6, 10.4], fn: "Grandes tables partagées pour travailler pendant l'attente." },
         { n: 5, name: "Cabines téléphoniques", cat: "v", rect: [20.6, .1, 27.6, 2.4], fn: "Cabines vitrées pour un appel au calme." },
-        { n: 6, name: "Écrans multimodaux", cat: "v", rect: [26.6, 3.8, 29.9, 9.2], fn: "Mur d'écrans : train, tram, bus, car en temps réel et statut « garanti »." },
+        { n: 6, view: [262, .6], name: "Écrans multimodaux", cat: "v", rect: [26.6, 3.8, 29.9, 9.2], fn: "Mur d'écrans : train, tram, bus, car en temps réel et statut « garanti »." },
         { n: 7, name: "Café et restauration", cat: "v", rect: [.1, .1, 7.9, 6.5], fn: "Café en concession et tables pour se restaurer." },
         { n: 8, name: "Colis, toilettes et services", cat: "v", rect: [8.3, .1, 13.6, 4.2], fn: "Retrait de colis, consigne, toilettes, distributeurs." },
         { n: 9, name: "Espace conducteurs", cat: "p", rect: [14.3, .1, 19.3, 3.5], fn: "Réservé au personnel : salle de pause, café, casiers ; accès par la porte de service à l'arrière." },
-        { n: 10, name: "Parking vélos", cat: "v", rect: [30.8, 5.2, 35.2, 12.4], fn: "Abri couvert, arceaux et recharge pour vélos électriques." },
+        { n: 10, view: [50, .42], name: "Parking vélos", cat: "v", rect: [30.8, 5.2, 35.2, 12.4], fn: "Abri couvert, arceaux et recharge pour vélos électriques." },
         { n: 11, name: "Salon d'entrée", cat: "v", rect: [3.5, 8.0, 9.4, 12.8], fn: "Fauteuils près de l'entrée, mur végétal." } ],
       spawn: { v: [[12.4, 17.0, 14, .6], [-2.8, 10, 0, 5], [35.8, 15.8, 1, 1]], p: [[18.1, -2.6, 2, 0]] },
       population: { v: 34, p: 7, a: 0 }, doors: [{ a: [11.4, 14], b: [13.4, 14], gate: [13.85, 13.4] }],
