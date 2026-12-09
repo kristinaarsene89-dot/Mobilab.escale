@@ -478,7 +478,7 @@ export class HubApp {
   homeDist() { const a = this.camera.aspect || 1; return this.home.dist * (a < 1.1 ? Math.min(2.1, 1.0 / a) : 1); }
   resetCamera(instant) { const h = this.home, D = this.homeDist(), p = new THREE.Vector3(h.target.x + D * Math.cos(h.el) * Math.sin(h.az), h.target.y + D * Math.sin(h.el), h.target.z + D * Math.cos(h.el) * Math.cos(h.az));
     this.follow = false; if (instant) { this.camera.position.copy(p); this.controls.target.copy(h.target); this.controls.update(); this.tween = null; } else this.tween = { t: 0, ft: this.controls.target.clone(), tt: h.target.clone(), fp: this.camera.position.clone(), tp: p }; }
-  setFollow(on) { this.follow = !!on && !!this.sel; if (this.follow) { const a = this.sel; this.flyTo(new THREE.Vector3(a.pos.x, 1, a.pos.z), 9); } }
+  setFollow(on) { this.follow = !!on && !!this.sel; if (this.follow) { const a = this.sel; this.flyTo(new THREE.Vector3(a.pos.x, 1, a.pos.z), this.mob ? 12 : 9); } }
   resize(w, h) { const a0 = this.camera.aspect; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); if (this.H && Math.abs(a0 - w / h) > .3 && !this.sel) this.resetCamera(true); }
   render(dt) { if (this.tween) { const tw = this.tween; tw.t = Math.min(1, tw.t + dt / .9); const e = tw.t < .5 ? 4 * tw.t ** 3 : 1 - (-2 * tw.t + 2) ** 3 / 2; this.controls.target.lerpVectors(tw.ft, tw.tt, e); this.camera.position.lerpVectors(tw.fp, tw.tp, e); if (tw.t >= 1) this.tween = null; }
     this.controls.update(); this.cutaway(dt); this.renderer.render(this.H.scene, this.camera); }
