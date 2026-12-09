@@ -28,7 +28,7 @@ function makeMats() {
   const tiles = tex(512, 512, (g, w, h) => { g.fillStyle = "#7d5a3f"; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) for (let x = (y / 32) % 2 ? -24 : 0; x < w; x += 48) { const v = R() * 26; g.fillStyle = `rgb(${132 + v},${96 + v},${70 + v})`; g.fillRect(x + 1, y + 1, 46, 28); g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x + 1, y + 25, 46, 4); } });
   const board = tex(640, 360, (g, w, h) => { g.fillStyle = "#0b1b4d"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "bold 34px Arial"; g.fillText("Départs · Eskale", 22, 50);
     [["17:58", "TER  Nice-Ville", "#14c38e", "garanti"], ["18:03", "BUS 20  Promenade", "#14c38e", "garanti"], ["18:06", "TRAM  Aéroport", "#6ea8ff", "à l'heure"], ["18:10", "CAR 59  Carros", "#f5a524", "+5 min"]].forEach((r, i) => {
-      const y = 112 + i * 62; g.fillStyle = "#ffcc33"; g.font = "bold 30px Arial"; g.fillText(r[0], 22, y); g.fillStyle = "#e8eeff"; g.font = "28px Arial"; g.fillText(r[1], 132, y); g.fillStyle = r[2]; g.fillRect(470, y - 26, 148, 36); g.fillStyle = "#fff"; g.font = "bold 22px Arial"; g.fillText(r[3], 484, y - 1); }); });
+      const y = 112 + i * 62; g.fillStyle = "#ffcc33"; g.font = "bold 30px Arial"; g.fillText(r[0], 22, y); g.fillStyle = "#e8eeff"; g.font = "28px Arial"; g.fillText(r[1], 132, y); g.fillStyle = r[2]; g.fillRect(470, y - 26, 148, 36); g.fillStyle = "#fff"; g.font = "bold 22px Arial"; g.fillText(r[3], 484, y - 1); }); g.fillStyle = "#18c6b5"; g.fillRect(0, 318, w, 42); g.fillStyle = "#0b1b4d"; g.font = "bold 26px Arial"; g.fillText("Votre bus arrive dans 15 minutes", 22, 348); });
   const stone = tex(512, 512, (g, w, h) => { g.fillStyle = "#b9bbbd"; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 128) for (let x = 0; x < w; x += 128) { const v = 214 + R() * 14; g.fillStyle = `rgb(${v},${v},${v - 3})`; g.fillRect(x + 2, y + 2, 124, 124); for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(150,150,150,${R() * .12})`; g.fillRect(x + R() * 124, y + R() * 124, 2 + R() * 3, 2 + R() * 3); } } });
   const clad = tex(1024, 256, (g, w, h) => { for (let x = 0; x < w; x += 16) { const v = 170 + R() * 30; g.fillStyle = `rgb(${v + 30},${v - 2},${v - 50})`; g.fillRect(x, 0, 13, h); g.fillStyle = "rgba(60,40,20,.55)"; g.fillRect(x + 13, 0, 3, h); } });
   const glass = new THREE.MeshPhysicalMaterial({ color: 0xcfe2e6, roughness: .04, metalness: 0, transparent: true, opacity: .22, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
@@ -348,6 +348,16 @@ export class HubApp {
     const sun = new THREE.DirectionalLight(0xfff4e6, 2.4); sun.position.set(cx - ext * .45, ext * .9, cz + ext * .55); sun.target.position.set(cx, 0, cz); sc.add(sun, sun.target);
     sun.castShadow = true; const sz = this.opts.capture ? 4096 : this.mob ? 1024 : 2048; sun.shadow.mapSize.set(sz, sz); const s = sun.shadow.camera; s.left = -ext * .7; s.right = ext * .7; s.top = ext * .7; s.bottom = -ext * .7; s.near = 1; s.far = ext * 3; sun.shadow.bias = -.00025; sun.shadow.normalBias = .03; sun.shadow.radius = 4;
     const fill = new THREE.DirectionalLight(0xe8f0ff, .35); fill.position.set(cx + ext, ext * .4, cz - ext * .3); sc.add(fill);
+    // portes automatiques : elles s'ouvrent quand quelqu'un approche ; la borne passe au vert (« je scanne mon titre, la porte s'ouvre »)
+    { const fl = H.D.floor, fc = fl.reduce((o, q) => [o[0] + q[0] / fl.length, o[1] + q[1] / fl.length], [0, 0]);
+      this.doors = (H.D.doors || []).map((d) => { const [x0, z0] = d.a, [x1, z1] = d.b, L = Math.hypot(x1 - x0, z1 - z0), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, g = new THREE.Group(); g.position.set(mx, 0, mz); g.rotation.y = Math.atan2(x1 - x0, z1 - z0) - Math.PI / 2; sc.add(g);
+        const leaves = [-1, 1].map((sg) => { const l = new THREE.Group(); const pn = new THREE.Mesh(new THREE.BoxGeometry(L / 2, 2.55, .03), H.M.glass); pn.position.y = 1.33; l.add(pn);
+          for (const y of [.05, 2.6]) { const f = new THREE.Mesh(new THREE.BoxGeometry(L / 2, .06, .05), H.M.frame); f.position.y = y; l.add(f); } const f = new THREE.Mesh(new THREE.BoxGeometry(.05, 2.6, .05), H.M.frame); f.position.set(-sg * L / 4, 1.3, 0); l.add(f); l.position.x = sg * L / 4; g.add(l); return l; });
+        let led = null; if (d.gate) { const [gx, gz] = d.gate, post = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.1, 12), H.M.steel); post.position.set(gx, .55, gz); sc.add(post);
+          const hd = new THREE.Mesh(new THREE.BoxGeometry(.22, .3, .14), H.M.navy); hd.position.set(gx, 1.22, gz); sc.add(hd); led = new THREE.Mesh(new THREE.BoxGeometry(.24, .07, .16), new THREE.MeshBasicMaterial({ color: 0x18c6b5, toneMapped: false })); led.position.set(gx, 1.41, gz); sc.add(led);
+          for (const nv of [H.nav, H.navV]) nv.markDisc(gx, gz, .22); }
+        let nx = (z1 - z0) / L, nz = -(x1 - x0) / L; if ((mx - fc[0]) * nx + (mz - fc[1]) * nz < 0) { nx = -nx; nz = -nz; }
+        return { g, leaves, L, open: 0, led, mx, mz, nx, nz, s: 1 }; }); }
     // mode soir (HUB M) : rideaux baissés côté agence, éclairage chaud côté Hub
     this.lit = { hemi, sun, fill }; this.night = false; this.nightG = new THREE.Group(); this.nightG.visible = false; sc.add(this.nightG); this.renderer.toneMappingExposure = 1.02;
     const N = H.D.night; if (N) { const st = tex(256, 256, (g, w, h) => { for (let y = 0; y < h; y += 16) { g.fillStyle = "#9aa1a8"; g.fillRect(0, y, w, 10); g.fillStyle = "#6f767d"; g.fillRect(0, y + 10, w, 6); } }, [1, 1]);
@@ -401,7 +411,7 @@ export class HubApp {
   step(dt, quiet) { if (!this.H) return; if (!quiet && this.paused) dt = 0; dt *= this.speed; this.time += dt; const t = this.time;
     for (const a of this.agents) {
       if (a.nightOff) { a.p.visible = a.hg.visible = a.badge.visible = false; continue; }
-      if (a.state === "offstage") { a.wait -= dt; if (a.wait <= 0) { const sp = this.spawnPoint(a.cat); a.pos.set(sp[0], 0, sp[1]); a.plan = this.makePlan(a); a.from = a.cat === "p" ? "Accès conducteurs" : "Extérieur"; a.leaving = false; a.p.visible = true; a.hg.visible = true; a.alpha = 0; this.next(a); } continue; }
+      if (a.state === "offstage") { a.wait -= dt; if (a.wait <= 0) { const sp = this.spawnPoint(a.cat); a.pos.set(sp[0], 0, sp[1]); a.plan = this.makePlan(a); a.from = a.cat === "p" ? "Accès conducteurs" : "Extérieur"; a.leaving = false; a.p.visible = true; a.hg.visible = true; a.alpha = 0; a.bus = this.time + (4 + R() * 12) * 20; this.next(a); } continue; }
       if (a.state === "walk") { const tgt = a.path[a.pi]; if (!tgt) { this.arrive(a); continue; }
         let tx = tgt[0], tz = tgt[1]; const last = a.pi === a.path.length - 1; const prev = a.path[a.pi - 1] || [a.pos.x, a.pos.z];
         if (!last) { const dx = tx - prev[0], dz = tz - prev[1], L = Math.hypot(dx, dz) || 1; tx += (-dz / L) * a.lane * .0; tz += (dx / L) * a.lane * .0; }
@@ -438,6 +448,8 @@ export class HubApp {
       const dzn = a.to != null && a.to !== "sortie" ? String(a.to) : a.to === "sortie" ? "sortie" : ""; if (dzn !== a.badgeText) { a.badgeText = dzn; const nb = this.badge(dzn === "sortie" ? "sortie" : "→ " + dzn, CATS[a.cat].css, .8, true); a.badge.material.map.dispose(); a.badge.material = nb.material; a.badge.scale.copy(nb.scale); }
       a.badge.visible = vis && this.showNums && a.state === "walk" && !!dzn && (dzn !== "sortie" || this.sel === a); a.badge.position.set(a.pos.x, 2.25, a.pos.z); a.badge.material.opacity = op;
     }
+    for (const d of this.doors || []) { let near = false; for (const a of this.agents) if (a.state === "walk" && !a.nightOff && Math.hypot(a.pos.x - d.mx, a.pos.z - d.mz) < 1.25) { near = true; break; }
+      d.open += ((near ? 1 : 0) - d.open) * Math.min(1, (dt || .016) * 5); d.leaves.forEach((l, i) => { l.position.x = (i ? 1 : -1) * (d.L / 4 + d.open * d.L * .44); }); if (d.led) d.led.material.color.setHex(d.open > .3 ? 0x2ee59d : 0x18c6b5); }
     if (this.showFlows || this.sel) this.updateFlows();
     if (this.sel && this.follow) { const a = this.sel; this.controls.target.lerp(new THREE.Vector3(a.pos.x, 1, a.pos.z), .08); }
     for (const z of this.H.zones) { const on = this.selZone === z; z.mat.opacity += ((on ? .3 + .1 * Math.sin(this.time * 3) : 0) - z.mat.opacity) * .2; }
@@ -484,7 +496,8 @@ export class HubApp {
     this.controls.update(); this.cutaway(dt); this.renderer.render(this.H.scene, this.camera); }
   cutaway(dt) { const cp = this.camera.position, el = Math.atan2(cp.y - this.controls.target.y, Math.hypot(cp.x - this.controls.target.x, cp.z - this.controls.target.z));
     for (const c of this.H.cut) { const dx = cp.x - c.mx, dz = cp.z - c.mz, d = Math.hypot(dx, dz) || 1, f = (dx * c.nx + dz * c.nz) / d;
-      const want = this.cutOn === false || el > 1.25 ? 1 : f > .25 ? .34 : 1; c.s += (want - c.s) * Math.min(1, (dt || .016) * 8); c.g.scale.y = c.s; c.g.visible = true; } }
+      const want = this.cutOn === false || el > 1.25 ? 1 : f > .25 ? .34 : 1; c.s += (want - c.s) * Math.min(1, (dt || .016) * 8); c.g.scale.y = c.s; c.g.visible = true; }
+    for (const c of this.doors || []) { const dx = cp.x - c.mx, dz = cp.z - c.mz, d = Math.hypot(dx, dz) || 1, f = (dx * c.nx + dz * c.nz) / d; const want = this.cutOn === false || el > 1.25 ? 1 : f > .25 ? .34 : 1; c.s += (want - c.s) * Math.min(1, (dt || .016) * 8); c.g.scale.y = c.s; } }
 }
 
 /* =====================================================================================
@@ -510,7 +523,7 @@ const LAYOUTS = {
         { n: 6, name: "Espace conducteurs", cat: "p", rect: [6.7, .1, 9.9, 3.3], fn: "Arrière-salle réservée au personnel : pause, café, casiers. Accès direct depuis l'extérieur par la porte de service." },
         { n: 7, name: "Terrasse", cat: "v", rect: [5.6, 8.8, 9.4, 10.6], fn: "Terrasse du café sous le store, face à l'arrêt de car." } ],
       spawn: { v: [[2.0, 11.8, 6, .6], [-3, 9.5, 0, 2]], p: [[12.3, 1.9, 0, 1.2]] },
-      population: { v: 9, p: 3, a: 0 },
+      population: { v: 9, p: 3, a: 0 }, doors: [{ a: [3.3, 8], b: [4.9, 8], gate: [5.25, 7.45] }],
       build: (F, spot, M0) => {
         // le bar : arrière-bar et bouteilles, comptoir en zinc, tabourets, borne visio Eskale, presse et jeux
         F.backBar(2.95, .34, 0, 2.5); F.bar(3.0, 1.75, 0, 2.4, { zone: 2, who: "v" }); F.wc(.78, .82, 0, 1.3, 1.4, { zone: 2, who: "v" }); F.visio(.75, 3.05, 90, { zone: 2, who: "v" }); F.press(5.4, .3, 0, 1.9); F.plant(.8, 4.2, .9);
@@ -548,7 +561,7 @@ const LAYOUTS = {
         { n: 8, name: "Espace conducteurs", cat: "p", rect: [17.5, .1, 19.9, 5.9], fn: "Salle de pause et coin repas, toilettes et casiers, relève à l'abri ; porte de service." },
         { n: 9, name: "Parking vélos", cat: "v", rect: [20.8, 6.8, 24.8, 11.6], fn: "Abri couvert avec arceaux." } ],
       spawn: { v: [[8.5, 15.0, 12, .6], [-2.8, 8, 0, 4], [24.8, 13.8, 1, 1]], p: [[24.6, 2.7, 0, 1.2]] },
-      population: { v: 20, p: 5, a: 1 },
+      population: { v: 20, p: 5, a: 1 }, doors: [{ a: [4.4, 12], b: [5.8, 12] }, { a: [11.0, 12], b: [12.8, 12], gate: [13.35, 11.0] }],
       night: { closed: [1, 2, 3], shutters: [[4.4, 12.16, 5.8, 12.16, 0, 3.0, "Hub Eskale à côté →"], [2.9, 2.64, 6.5, 2.64, 1.08, 2.7]],
         lights: [[11.4, 2.8, 8.2, 16], [14.6, 2.8, 7.4, 14], [14.4, 2.8, 2.6, 12], [18.7, 2.6, 3.0, 10], [11.9, 2.9, 12.9, 10], [10.3, 2.4, 3.3, 6]] },
       build: (F, spot, M0) => {
@@ -565,7 +578,7 @@ const LAYOUTS = {
         F.tv(9.56, 1.25, 6.2, 90, 1.5, .85, { zone: 5, at: [[-.4, 1.0], [.4, 1.0]] });
         F.sign(9.56, .9, 10.0, 90, 1.7, 1.2, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); T_(c, "eskale", W * .44, H * .34, H * .26, "#14294b", 800); c.fillStyle = "#18c6b5"; c.beginPath(); c.arc(W * .74, H * .3, H * .035, 0, 7); c.fill(); T_(c, "Hub d'attente · ouvert le soir", W / 2, H * .56, H * .1, "#4a5670", 600); c.fillStyle = "#14294b"; c.fillRect(W * .1, H * .68, W * .8, H * .2); T_(c, "Entrée avec votre titre", W / 2, H * .82, H * .11, "#fff", 700); }, { back: M0.white });
         F.sign(9.56, 1.1, 11.4, 90, .45, .45, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = "#d63a3f"; c.beginPath(); c.arc(W / 2, H * .42, W * .3, 0, 7); c.fill(); T_(c, "SOS", W / 2, H * .48, W * .17, "#fff", 800); T_(c, "alerte", W / 2, H * .92, W * .13, "#0b1b4d", 600); }, { back: M0.white });
-        F.cyl(.05, 1.1, M0.steel, 13.35, 0, 11.0); F.box(.18, .26, .1, M0.navy, 13.35, 1.05, 11.0, { r: .02 }); F.nav.markDisc(13.35, 11.0, .2); spot({ zone: 4, x: 12.75, z: 11.0, face: 90, kind: "use", who: "v", dur: [2, 4] });
+        spot({ zone: 4, x: 12.75, z: 11.0, face: 90, kind: "use", who: "v", dur: [2, 4] });
         F.lockers(10.4, .32, 0, 2, { zone: 7, who: "v" }); F.vending(11.75, .4, 0, { zone: 7, who: "v" }); F.sign(10.4, 2.05, .12, 0, 1.5, .26, (c, W, H) => { c.fillStyle = "#18c6b5"; c.fillRect(0, 0, W, H); T_(c, "Retrait de colis · casiers", W / 2, H * .68, H * .5, "#0b1b4d", 700); });
         F.wc(10.25, 3.3, 90, 2.0, 1.4, { zone: 5, who: "v" }); F.cam(14.2, 2.6, .12, 0); F.cam(16.9, 2.6, .12, 0); F.cam(9.5, 2.6, 7.0, 90);
         F.cubicle(13.6, 1.2, 0, { zone: 6, who: "v" }); F.cubicle(15.2, 1.2, 0, { zone: 6, who: "v" }); F.cubicle(13.6, 3.9, 0, { zone: 6, who: "v" }); F.cubicle(15.2, 3.9, 0, { zone: 6, who: "v" });
@@ -601,7 +614,7 @@ const LAYOUTS = {
         { n: 10, name: "Parking vélos", cat: "v", rect: [30.8, 5.2, 35.2, 12.4], fn: "Abri couvert, arceaux et recharge pour vélos électriques." },
         { n: 11, name: "Salon d'entrée", cat: "v", rect: [3.5, 8.0, 9.4, 12.8], fn: "Fauteuils près de l'entrée, mur végétal." } ],
       spawn: { v: [[12.4, 17.0, 14, .6], [-2.8, 10, 0, 5], [35.8, 15.8, 1, 1]], p: [[18.1, -2.6, 2, 0]] },
-      population: { v: 34, p: 7, a: 0 },
+      population: { v: 34, p: 7, a: 0 }, doors: [{ a: [11.4, 14], b: [13.4, 14], gate: [13.85, 13.4] }],
       build: (F, spot, M0) => {
         F.counter(2.0, .4, 0, 3.2, { zone: 7, who: "v" }); F.tableChairs(2.4, 3.2, 1.4, .8, 0, { zone: 7, who: "v" }); F.tableChairs(5.6, 3.2, 1.4, .8, 0, { zone: 7, who: "v" }); F.tableChairs(2.4, 5.4, 1.4, .7, 0, { zone: 7, who: "v" }, 1);
         F.greenWall(.4, 6.78, 5.4, 6.78, 2.5); F.plant(7.4, .6, 1); F.plant(.6, 7.4, 1);
