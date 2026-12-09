@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
-<title>Mobilab.escale</title><meta name="robots" content="noindex, nofollow">
+<title>eskale. by Keolis</title><meta name="robots" content="noindex, nofollow">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -39,6 +39,7 @@ nav.top a:hover{color:var(--blue)}
 .facts b{display:block;font-size:26px;color:var(--blue);line-height:1.1}.facts span{font-size:13.5px;color:var(--mute)}
 /* visite 3D */
 .visit{background:var(--stone);padding-top:0}
+.mob3d{display:none;margin-bottom:12px}@media(max-width:820px){.mob3d{display:inline-flex}.stage3d{height:62vh!important;min-height:360px!important}}
 .stage3d{position:relative;border-radius:22px;overflow:hidden;background:#f4f4f2;height:min(78vh,760px);min-height:420px;box-shadow:0 10px 30px rgba(11,27,77,.10)}.stage3d iframe{border:0;width:100%;height:100%;display:block}
 .vgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:980px){.vgrid{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}}
@@ -98,6 +99,7 @@ footer b{color:#fff}
 <section class="band visit" id="visite"><div class="wrap">
   <h2 style="margin-bottom:6px">Visitez les trois formats en 3D</h2>
   <p class="mute" style="margin-bottom:16px">Une maquette 3D en temps réel : choisissez HUB S (Point Eskale, le café du village), M (Agence Eskale, l'agence Keolis) ou L (Pôle Eskale), faites tourner le bâtiment, zoomez dans chaque espace. Les voyageurs (halo bleu) et les conducteurs (halo vert) entrent, s'assoient, consultent les départs, échangent avec l'agent (halo orange). Cliquez une personne pour voir d'où elle vient, où elle va, et la suivre.</p>
+  <a class="btn mob3d" href="hub.html">Ouvrir la maquette en plein écran</a>
   <div class="stage3d"><iframe src="hub.html" title="Lieux Eskale en 3D" loading="lazy" allow="fullscreen"></iframe></div>
   <p class="mute" style="margin-top:10px;font-size:14px">Glisser : tourner · Clic droit : déplacer · Molette : zoomer. <a href="hub.html" target="_blank" rel="noopener">Ouvrir en plein écran</a>. Maquettes reconstruites en 3D à visée de démonstration.</p>
 </div></section>

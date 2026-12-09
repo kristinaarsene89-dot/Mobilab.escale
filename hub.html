@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Eskale · Hub 3D</title><meta name="robots" content="noindex, nofollow">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
@@ -32,31 +32,46 @@
 #load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);font-weight:600;color:var(--navy);z-index:9}#load[hidden]{display:none}
 #hub{top:76px;left:16px;padding:8px 12px;max-width:300px;font-size:12px;line-height:1.45;color:#2b3554}#hub b{color:var(--navy)}
 #hub .more{display:none}@media (min-width:1500px){#hub .more{display:inline}}
-@media (max-width:820px){#leg{display:none}#hub{display:none}}
+#mhint{display:none}.seg button{white-space:nowrap}@media (max-width:370px){#top h1{display:none}#top{justify-content:center}}.b[hidden]{display:none!important}
+#ngt.on{background:#161c2b;border-color:#161c2b}
+/* téléphone : barre du haut compacte, commandes sur une ligne défilante, légende en tiroir, fiches en bas */
+@media (max-width:820px){
+ #top{top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;padding:8px 10px;justify-content:space-between;gap:8px}
+ #top h1{font-size:13px}#top h1 small{display:none}.seg button{padding:9px 13px;font-size:13px}
+ #hub{top:calc(64px + env(safe-area-inset-top,0px));left:8px;right:auto;max-width:calc(100% - 120px);padding:6px 10px;font-size:11.5px}
+ #leg{top:calc(64px + env(safe-area-inset-top,0px));right:8px;width:auto;padding:6px 8px;max-height:55vh}
+ #leg:not(.closed){left:8px;width:auto}#legT{padding:8px 10px}
+ #ctl{left:0;right:0;transform:none;bottom:0;max-width:none;border-radius:16px 16px 0 0;gap:6px;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+ #ctl .b{padding:9px 10px;font-size:12.5px}#ctl label.s,#ctl .sep,#tf,.lx{display:none}#hub .sub{display:none}
+ #info{left:8px;right:8px;width:auto;bottom:calc(112px + env(safe-area-inset-bottom,0px));max-height:42vh;overflow:auto}
+ #mhint{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(116px + env(safe-area-inset-bottom,0px));background:rgba(11,27,77,.82);color:#fff;font-size:12px;padding:6px 12px;border-radius:999px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+ #mhint.gone{opacity:0}
+}
 </style></head><body>
 <canvas id="c"></canvas><div id="load">Construction du Hub en 3D…</div>
 <div class="panel" id="top"><h1>eskale. by Keolis<small>Prototype 3D · projet MobiLab, non officiel</small></h1><div class="seg" id="seg"><button data-k="S" class="on">HUB S</button><button data-k="M">HUB M</button><button data-k="L">HUB L</button></div></div>
 <div class="panel" id="hub"></div>
-<div class="panel" id="leg"><button id="legT" class="b" style="width:100%;justify-content:space-between">Légende et espaces <span id="legA">▾</span></button><div id="legB"><h3 style="margin-top:12px">Catégories · clic = afficher / masquer</h3><div id="cats"></div><div class="hint">« Isoler » : seuls les flux de cette catégorie restent visibles.</div><h3 style="margin-top:14px">Espaces · clic = zoomer</h3><div id="zones"></div>
+<div class="panel" id="leg"><button id="legT" class="b" style="width:100%;justify-content:space-between"><span>Légende<span class="lx"> et espaces</span></span> <span id="legA">▾</span></button><div id="legB"><h3 style="margin-top:12px">Catégories · clic = afficher / masquer</h3><div id="cats"></div><div class="hint">« Isoler » : seuls les flux de cette catégorie restent visibles.</div><h3 style="margin-top:14px">Espaces · clic = zoomer</h3><div id="zones"></div>
 <div class="hint">Glisser : tourner · Clic droit : déplacer · Molette : zoom · Clic sur une personne : son profil et son parcours.</div></div></div>
+<div id="mhint">1 doigt : tourner · 2 doigts : zoomer et déplacer · toucher une personne</div>
 <div class="panel" id="info"><button id="x">×</button><div id="ib"></div></div>
 <div class="panel" id="ctl">
  <button class="b" id="play">❚❚ Pause</button><label class="s">Vitesse <input type="range" id="spd" min="0.25" max="3" step="0.25" value="1"><span id="spv">×1</span></label><span class="sep"></span>
  <button class="b on" id="tv"><span class="dot" style="color:#2f6bff;background:#2f6bff"></span>Voyageurs</button><button class="b on" id="tp"><span class="dot" style="color:#14c38e;background:#14c38e"></span>Conducteurs</button>
- <button class="b on" id="tn">N° des espaces</button><button class="b" id="tf">Flux</button><span class="sep"></span>
- <button class="b" id="fol">Suivre une personne</button><button class="b" id="top3">Vue de dessus</button><button class="b" id="home">Vue générale</button>
+ <button class="b on" id="tn"><span>N°<span class="lx"> des espaces</span></span></button><button class="b" id="tf">Flux</button><span class="sep"></span>
+ <button class="b" id="fol"><span>Suivre<span class="lx"> une personne</span></span></button><button class="b" id="home">Vue générale</button><button class="b" id="top3">Vue de dessus</button><button class="b" id="ngt" hidden>🌙 Soir</button>
 </div>
 <script type="module">
 import * as THREE from "three"; import { HubApp, CATS, HUB_INFO } from "./hub3d.js";
 const $ = (s) => document.querySelector(s), app = new HubApp($("#c"), { capture: /capture/.test(location.search) }); window.app = app;
 if (innerWidth < 1500) $("#leg").classList.add("closed"); $("#legT").onclick = () => { $("#leg").classList.toggle("closed"); $("#legA").textContent = $("#leg").classList.contains("closed") ? "▾" : "▴"; };
-const fit = () => app.resize(innerWidth, innerHeight); addEventListener("resize", fit); fit();
+const fit = () => app.resize(innerWidth, innerHeight); setTimeout(() => $("#mhint").classList.add("gone"), 6000); addEventListener("resize", fit); fit();
 const zc = (z) => z.cat === "p" ? CATS.p.css : "#0b1b4d";
 function legend() { const H = app.H, cnt = { v: 0, p: 0, a: 0 }; app.agents.forEach((a) => cnt[a.cat]++);
   if ($("#cats").dataset.hub !== app.key) { $("#cats").dataset.hub = app.key;
     $("#cats").innerHTML = Object.entries(CATS).filter(([k]) => cnt[k] > 0).map(([k, c]) => `<div class="cat" data-c="${k}"><span class="dot" style="color:${c.css};background:${c.css}"></span>${c.name}<span class="n">${cnt[k]} pers.</span><button class="iso b" data-i="${k}">Isoler</button></div>`).join("");
     $("#zones").innerHTML = H.zones.map((z) => `<div class="zl" data-z="${z.n}"><span class="zn" style="background:${zc(z)}">${z.n}</span><span>${z.name}${z.cat === "p" ? '<br><small style="color:#0a9f73;font-weight:700">réservé au personnel</small>' : ""}</span></div>`).join("");
-    const I = HUB_INFO[app.key]; $("#hub").innerHTML = `<b>${I.title}</b> · ${I.sub}<span class="more"><br>${I.desc}</span>`; }
+    const I = HUB_INFO[app.key]; $("#hub").innerHTML = `<b>${I.title}</b><span class="sub"> · ${I.sub}</span><span class="more"><br>${I.desc}</span>`; }
   document.querySelectorAll(".cat").forEach((d) => { const k = d.dataset.c; d.style.opacity = app.show[k] ? 1 : .4; const b = d.querySelector(".iso"); b.classList.toggle("on", app.focus === k); b.textContent = app.focus === k ? "Tous" : "Isoler"; });
   document.querySelectorAll(".zl").forEach((d) => d.classList.toggle("on", !!app.selZone && app.selZone.n === +d.dataset.z)); }
 $("#cats").addEventListener("click", (e) => { const iso = e.target.closest(".iso"); if (iso) { const k = iso.dataset.i; app.show[k] = true; app.focus = app.focus === k ? "all" : k; app.showFlows = app.focus !== "all"; sync(); return; }
@@ -64,7 +79,7 @@ $("#cats").addEventListener("click", (e) => { const iso = e.target.closest(".iso
 $("#zones").addEventListener("click", (e) => { const d = e.target.closest(".zl"); if (d) app.selectZone(app.zoneOf(+d.dataset.z)); });
 function sync() { $("#tv").classList.toggle("on", app.show.v); $("#tp").classList.toggle("on", app.show.p); $("#tn").classList.toggle("on", app.showNums); $("#tf").classList.toggle("on", app.showFlows); $("#fol").classList.toggle("on", app.follow); legend(); }
 const place = (z) => z == null ? "—" : z === "sortie" ? "Sortie du Hub" : typeof z === "number" ? `${z} · ${app.zoneOf(z)?.name}` : z;
-const ACT = { sit: "assis(e), attend sa correspondance", work: "travaille", phone: "passe un appel", phone_s: "passe un appel", look: "consulte les départs", talk: "échange avec l'agent d'escale", use: "utilise un équipement", drink: "prend un café", wait: "patiente", desk: "accueille les voyageurs", walk: "se déplace" };
+const ACT = { sit: "assis(e), attend sa correspondance", work: "travaille", phone: "passe un appel", phone_s: "passe un appel", look: "consulte les départs", talk: "échange avec l'agent ou le conseiller en visio", use: "utilise un équipement", drink: "prend un café", wait: "patiente", desk: "accueille les voyageurs", walk: "se déplace" };
 function showAgent(a) { const ib = $("#ib"); if (!a) { $("#info").classList.remove("show"); ib.dataset.k = ""; return; } const c = CATS[a.cat], key = "a" + a.cat + a.k;
   const prof = a.cat === "v" ? "Voyageur en correspondance" : a.cat === "p" ? "Personnel Keolis · prise ou fin de service" : "Personnel Keolis · accueil";
   if (ib.dataset.k !== key) { ib.dataset.k = key;
@@ -84,8 +99,9 @@ $("#tv").onclick = () => { app.show.v = !app.show.v; sync(); }; $("#tp").onclick
 $("#tn").onclick = () => { app.showNums = !app.showNums; sync(); }; $("#tf").onclick = () => { app.showFlows = !app.showFlows; if (!app.showFlows) app.focus = "all"; sync(); };
 $("#fol").onclick = () => { if (!app.sel) { const c = app.agents.filter((a) => a.state === "walk" && app.show[a.cat]); if (c.length) app.selectAgent(c[Math.floor(Math.random() * c.length)]); } app.setFollow(!app.follow); sync(); if (app.sel) showAgent(app.sel); };
 $("#home").onclick = () => { app.selectAgent(null); app.selectZone(null, true); $("#info").classList.remove("show"); app.resetCamera(); sync(); };
-$("#top3").onclick = () => { const h = app.home; app.tween = { t: 0, ft: app.controls.target.clone(), tt: h.target.clone(), fp: app.camera.position.clone(), tp: h.target.clone().add(new THREE.Vector3(0.01, h.dist * 1.05, h.dist * .18)) }; };
-function load(k) { $("#load").hidden = false; setTimeout(() => { app.load(k); document.querySelectorAll("#seg button").forEach((b) => b.classList.toggle("on", b.dataset.k === k)); $("#info").classList.remove("show"); sync(); $("#load").hidden = true; }, 30); }
+$("#top3").onclick = () => { const h = app.home; app.tween = { t: 0, ft: app.controls.target.clone(), tt: h.target.clone(), fp: app.camera.position.clone(), tp: h.target.clone().add(new THREE.Vector3(0.01, app.homeDist() * 1.05, app.homeDist() * .18)) }; };
+$("#ngt").onclick = () => { app.setNight(!app.night); $("#ngt").textContent = app.night ? "☀ Jour" : "🌙 Soir"; $("#ngt").classList.toggle("on", app.night); };
+function load(k) { $("#load").hidden = false; setTimeout(() => { app.load(k); document.querySelectorAll("#seg button").forEach((b) => b.classList.toggle("on", b.dataset.k === k)); $("#info").classList.remove("show"); $("#ngt").hidden = !app.H.D.night; $("#ngt").textContent = "🌙 Soir"; $("#ngt").classList.remove("on"); sync(); $("#load").hidden = true; }, 30); }
 $("#seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) load(b.dataset.k); });
 load(new URLSearchParams(location.search).get("hub") || "S");
 let last = performance.now(); (function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; if (app.H) { if (!window.__manual) { app.step(dt); app.render(dt); } } requestAnimationFrame(loop); })(last);

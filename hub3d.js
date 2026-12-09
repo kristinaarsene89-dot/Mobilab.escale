@@ -221,6 +221,14 @@ export function buildHub(key) {
     rug: (x, z, w, d) => box(w, .012, d, M.rug, x, .052, z, { cast: false, r: .005 }),
     lamp: (x, z) => { cyl(.025, 1.55, M.black, x, 0, z); cyl(.2, .26, M.cream, x, 1.5, z, { r2: .12, open: false }); cyl(.18, .02, M.black, x, 0, z); nav.markDisc(x, z, .25); },
     partition: (pts, h = 1.3) => D.walls.push({ type: "low", pts, h }),
+    // toilettes : cabine ouverte sur le dessus, cuvette, lavabo, porte et pictogrammes
+    wc: (x, z, ry, w, d, sp) => { const g = grp(x, z, ry), t = .08, H2 = 2.3; box(w, H2, t, M.white, 0, 0, -d / 2, { parent: g }); for (const sx of [-1, 1]) box(t, H2, d, M.white, sx * w / 2, 0, 0, { parent: g });
+      const dw = .8, side = (w - dw) / 2; for (const sx of [-1, 1]) box(side, H2, t, M.white, sx * (dw / 2 + side / 2), 0, d / 2, { parent: g }); box(dw, H2 - 2.05, t, M.white, 0, 2.05, d / 2, { parent: g }); box(dw - .04, 2.0, .04, M.oak, 0, 0, d / 2, { parent: g });
+      box(.38, .42, .55, M.white, -w / 4, 0, -d / 2 + .35, { parent: g, r: .08 }); box(.42, .12, .32, M.white, w / 4, .8, -d / 2 + .2, { parent: g, r: .04 }); box(.3, .5, .02, M.steel, w / 4, 1.2, -d / 2 + .05, { parent: g });
+      const [sx, sz] = toW(g, .62, d / 2 + .06); F.sign(sx, 1.35, sz, ry, .42, .42, (c, W, H) => { c.fillStyle = "#14294b"; c.fillRect(0, 0, W, H); c.fillStyle = "#fff"; const f = (cx) => { c.beginPath(); c.arc(cx, H * .2, W * .07, 0, 7); c.fill(); c.fillRect(cx - W * .07, H * .32, W * .14, H * .38); }; f(W * .3); f(W * .7); c.fillRect(W * .495, H * .12, W * .01, H * .66); c.font = `800 ${H * .17}px Arial`; c.textAlign = "center"; c.fillText("WC", W / 2, H * .95); }, { ppm: 300 });
+      nav.markRect(x, z, w, d, ry * Math.PI / 180, .15); if (sp) { const [px, pz] = toW(g, 0, d / 2 + .55); spot(Object.assign({ x: px, z: pz, face: ry + 180, kind: "use", dur: [4, 7] }, sp)); } },
+    // caméra de vidéoprotection murale
+    cam: (x, y, z, ry) => { const g = grp(x, z, ry); box(.12, .12, .05, M.white, 0, y, 0, { parent: g }); const b = add(new THREE.CylinderGeometry(.05, .06, .2, 12), M.white, 0, y + .02, .14, { parent: g }); b.rotation.x = Math.PI / 2 - .4; add(new THREE.SphereGeometry(.035, 10, 8), M.black, 0, y - .02, .24, { parent: g }); },
     floorPatch: (pts, m) => { const g = new THREE.ShapeGeometry(shapeFrom(pts)); g.rotateX(-Math.PI / 2); uvWorld(g, 5); const me = new THREE.Mesh(g, m); me.position.y = .056; me.receiveShadow = true; root.add(me); },
     // enseigne, affiche ou écran : texture dessinée, posée face à +z local
     sign: (x, y, z, ry, w, h, draw, o = {}) => { const g = grp(x, z, ry), ppm = o.ppm || 180, t = tex(Math.round(w * ppm), Math.round(h * ppm), draw);
@@ -256,9 +264,9 @@ export function buildHub(key) {
     press: (x, z, ry, w) => { const g = grp(x, z, ry); box(w, 1.5, .35, M.darkwood, 0, 0, 0, { parent: g }); const cs = [0xd23a3a, 0x2f6bff, 0xf5c542, 0x14c38e, 0xffffff, 0x222222, 0xe07a2f];
       for (let r = 0; r < 4; r++) for (let i = 0; i < Math.floor(w / .26); i++) { const b = box(.22, .3, .02, mat(cs[(r * 3 + i) % 7], { roughness: .6 }), -w / 2 + .15 + i * .26, .2 + r * .33, .19, { parent: g }); b.rotation.x = -.15; }
       nav.markRect(x, z, w, .35, ry * Math.PI / 180, .2); },
-    // borne visio : écran sur pied avec l'agent d'escale à distance
+    // borne visio : écran sur pied, un conseiller répond à distance
     visio: (x, z, ry, sp) => { const g = grp(x, z, ry); cyl(.05, 1.1, M.frame, 0, 0, 0, { parent: g }); cyl(.25, .03, M.frame, 0, 0, 0, { parent: g }); box(.62, .95, .07, M.black, 0, 1.0, 0, { parent: g, r: .02 });
-      const t = tex(256, 384, (c, W, H) => { c.fillStyle = "#0b1b4d"; c.fillRect(0, 0, W, H); c.fillStyle = "#c9d6ff"; c.fillRect(20, 20, W - 40, 220); c.fillStyle = "#e0b08a"; c.beginPath(); c.arc(W / 2, 110, 42, 0, 7); c.fill(); c.fillStyle = "#f5a524"; c.fillRect(W / 2 - 70, 160, 140, 80); c.fillStyle = "#fff"; c.font = "bold 26px Arial"; c.textAlign = "center"; c.fillText("Agent Eskale", W / 2, 290); c.font = "20px Arial"; c.fillText("en visio · 7j/7", W / 2, 325); c.fillStyle = "#14c38e"; c.fillRect(W / 2 - 60, 345, 120, 26); });
+      const t = tex(256, 384, (c, W, H) => { c.fillStyle = "#0b1b4d"; c.fillRect(0, 0, W, H); c.fillStyle = "#c9d6ff"; c.fillRect(20, 20, W - 40, 220); c.fillStyle = "#e0b08a"; c.beginPath(); c.arc(W / 2, 110, 42, 0, 7); c.fill(); c.fillStyle = "#f5a524"; c.fillRect(W / 2 - 70, 160, 140, 80); c.fillStyle = "#fff"; c.font = "bold 26px Arial"; c.textAlign = "center"; c.fillText("Conseiller", W / 2, 290); c.font = "20px Arial"; c.fillText("en visio · 7j/7", W / 2, 325); c.fillStyle = "#14c38e"; c.fillRect(W / 2 - 60, 345, 120, 26); });
       const p = new THREE.Mesh(new THREE.PlaneGeometry(.55, .86), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); p.position.set(0, 1.475, .04); g.add(p); nav.markDisc(x, z, .4);
       if (sp) { const [sx, sz] = toW(g, 0, .7); spot(Object.assign({ x: sx, z: sz, face: ry + 180, kind: "talk", dur: [7, 12] }, sp)); } },
     // guichet d'agence : comptoir, vitres, enseigne et cloison de marque derrière l'agent
@@ -319,7 +327,7 @@ export class HubApp {
   constructor(canvas, opts = {}) {
     this.canvas = canvas; this.opts = opts;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!opts.capture });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.capture ? 1 : 2)); this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.mob = matchMedia("(pointer:coarse)").matches || innerWidth < 820; this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.capture ? 1 : this.mob ? 1.5 : 2)); this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.02; this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.camera = new THREE.PerspectiveCamera(30, 1, .3, 400); this.controls = new OrbitControls(this.camera, canvas);
     Object.assign(this.controls, { enableDamping: true, dampingFactor: .07, minPolarAngle: .18, maxPolarAngle: 1.38, rotateSpeed: .6, zoomSpeed: .9, panSpeed: .8, screenSpacePanning: false });
@@ -335,14 +343,22 @@ export class HubApp {
     S0 = 7; this.key = key; const H = this.H = buildHub(key); const sc = H.scene;
     if (!this.env) { const pm = new THREE.PMREMGenerator(this.renderer); this.env = pm.fromScene(new RoomEnvironment(), .04).texture; }
     sc.environment = this.env; sc.background = new THREE.Color(0xf4f4f2);
-    sc.add(new THREE.HemisphereLight(0xffffff, 0xd8d2c8, .55));
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xd8d2c8, .55); sc.add(hemi);
     const [b0, b1, b2, b3] = H.D.bounds, cx = (b0 + b2) / 2, cz = (b1 + b3) / 2, ext = Math.max(b2 - b0, b3 - b1);
     const sun = new THREE.DirectionalLight(0xfff4e6, 2.4); sun.position.set(cx - ext * .45, ext * .9, cz + ext * .55); sun.target.position.set(cx, 0, cz); sc.add(sun, sun.target);
-    sun.castShadow = true; const sz = this.opts.capture ? 4096 : 2048; sun.shadow.mapSize.set(sz, sz); const s = sun.shadow.camera; s.left = -ext * .7; s.right = ext * .7; s.top = ext * .7; s.bottom = -ext * .7; s.near = 1; s.far = ext * 3; sun.shadow.bias = -.00025; sun.shadow.normalBias = .03; sun.shadow.radius = 4;
+    sun.castShadow = true; const sz = this.opts.capture ? 4096 : this.mob ? 1024 : 2048; sun.shadow.mapSize.set(sz, sz); const s = sun.shadow.camera; s.left = -ext * .7; s.right = ext * .7; s.top = ext * .7; s.bottom = -ext * .7; s.near = 1; s.far = ext * 3; sun.shadow.bias = -.00025; sun.shadow.normalBias = .03; sun.shadow.radius = 4;
     const fill = new THREE.DirectionalLight(0xe8f0ff, .35); fill.position.set(cx + ext, ext * .4, cz - ext * .3); sc.add(fill);
+    // mode soir (HUB M) : rideaux baissés côté agence, éclairage chaud côté Hub
+    this.lit = { hemi, sun, fill }; this.night = false; this.nightG = new THREE.Group(); this.nightG.visible = false; sc.add(this.nightG); this.renderer.toneMappingExposure = 1.02;
+    const N = H.D.night; if (N) { const st = tex(256, 256, (g, w, h) => { for (let y = 0; y < h; y += 16) { g.fillStyle = "#9aa1a8"; g.fillRect(0, y, w, 10); g.fillStyle = "#6f767d"; g.fillRect(0, y + 10, w, 6); } }, [1, 1]);
+      for (const [x0, z0, x1, z1, y0, y1, label] of N.shutters) { const L = Math.hypot(x1 - x0, z1 - z0), t2 = st.clone(); t2.needsUpdate = true; t2.wrapS = t2.wrapT = THREE.RepeatWrapping; t2.repeat.set(L, (y1 - y0) * 1.2);
+        const m = new THREE.Mesh(new THREE.BoxGeometry(L, y1 - y0, .04), mat(0xffffff, { map: t2, roughness: .5, metalness: .5 })); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.rotation.y = Math.atan2(x1 - x0, z1 - z0) - Math.PI / 2; m.castShadow = true; this.nightG.add(m);
+        if (label) { const lt = tex(512, 160, (g, w, h) => { g.fillStyle = "#14294b"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "800 52px Arial"; g.textAlign = "center"; g.fillText("Agence fermée", w / 2, 68); g.fillStyle = "#7fe0d6"; g.font = "600 36px Arial"; g.fillText(label, w / 2, 128); });
+          const pl = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(L * .9, 1.6), .5), new THREE.MeshBasicMaterial({ map: lt, toneMapped: false })); pl.position.copy(m.position); pl.position.y = 1.7; pl.rotation.y = m.rotation.y; pl.translateZ(.03); this.nightG.add(pl); } }
+      for (const [x, y, z, i] of N.lights) { const L = new THREE.PointLight(0xffc68a, i || 14, 11, 1.4); L.position.set(x, y, z); this.nightG.add(L); } }
     const catcher = new THREE.Mesh(new THREE.PlaneGeometry(ext * 6, ext * 6), new THREE.ShadowMaterial({ opacity: .12 })); catcher.rotation.x = -Math.PI / 2; catcher.position.set(cx, -.44, cz); catcher.receiveShadow = true; sc.add(catcher);
     this.home = { target: new THREE.Vector3(cx, .5, cz), dist: ext * 1.55, az: Math.PI * .23, el: .62 }; this.resetCamera(true);
-    this.controls.minDistance = 3; this.controls.maxDistance = ext * 3.2;
+    this.controls.minDistance = 3; this.controls.maxDistance = ext * 5;
     // personnes
     this.agents = []; this.flowGroup = new THREE.Group(); sc.add(this.flowGroup); this.labels = new THREE.Group(); sc.add(this.labels);
     this.zoneLabels = H.zones.map((z) => { const sp = this.badge(String(z.n), z.cat === "p" ? CATS.p.css : "#0b1b4d", 1); sp.position.set(z.label ? z.label[0] : z.cx, (z.y || 0) + 2.3, z.label ? z.label[1] : z.cz); sp.userData.zone = z; sc.add(sp); return sp; });
@@ -354,7 +370,7 @@ export class HubApp {
     g.fillStyle = color; g.strokeStyle = "#fff"; g.lineWidth = 8; if (arrow) { g.beginPath(); g.roundRect(6, 14, W - 12, 68, 34); g.fill(); g.stroke(); } else { g.beginPath(); g.arc(48, 48, 40, 0, 7); g.fill(); g.stroke(); }
     g.fillStyle = "#fff"; g.font = arrow ? "bold 40px Arial" : "bold 46px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, W / 2, 50);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, depthWrite: false, transparent: true, sizeAttenuation: false }));
-    sp.scale.set(.034 * scale * W / 96, .034 * scale, 1); sp.renderOrder = 10; return sp; }
+    if (this.mob) scale *= .62; sp.scale.set(.034 * scale * W / 96, .034 * scale, 1); sp.renderOrder = 10; return sp; }
   spawn(cat, k, initial) {
     const H = this.H, D = H.D; const p = buildPerson(cat, k); H.scene.add(p);
     const halo = new THREE.Mesh(G("halo", () => new THREE.RingGeometry(.3, .4, 40)), new THREE.MeshBasicMaterial({ color: CATS[cat].color, transparent: true, opacity: .85, depthWrite: false })); halo.rotation.x = -Math.PI / 2; halo.position.y = .07; halo.renderOrder = 2;
@@ -369,7 +385,7 @@ export class HubApp {
   }
   spawnPoint(cat) { const D = this.H.D, list = cat === "p" ? D.spawn.p : D.spawn.v; const s = list[Math.floor(R() * list.length)]; return [s[0] + (R() - .5) * (s[2] || 0), s[1] + (R() - .5) * (s[3] || 0)]; }
   zoneOf(n) { return this.H.zones.find((z) => z.n === n); }
-  makePlan(a) { const S = this.H.spots, D = this.H.D, pickFrom = (f) => { const c = S.filter((s) => !s.busy && f(s)); return c.length ? c[Math.floor(R() * c.length)] : null; }; const plan = [];
+  makePlan(a) { const S = this.H.spots, D = this.H.D, shut = this.night && D.night ? D.night.closed : [], pickFrom = (f) => { const c = S.filter((s) => !s.busy && !shut.includes(s.zone) && f(s)); return c.length ? c[Math.floor(R() * c.length)] : null; }; const plan = [];
     if (a.cat === "v") { const want = []; const r = R();
       if (r < .4) want.push((s) => s.kind === "look" && s.who === "v"); if (R() < .35) want.push((s) => s.kind === "talk" && s.who === "v"); if (R() < .3) want.push((s) => s.kind === "use" && s.who === "v");
       want.push((s) => s.who === "v" && (s.kind === "sit" || s.kind === "work" || s.kind === "phone" || s.kind === "drink" || s.kind === "wait")); if (R() < .3) want.push((s) => s.kind === "look" && s.who === "v");
@@ -384,6 +400,7 @@ export class HubApp {
     else { const ex = this.spawnPoint(a.cat); this.go(a, ex[0], ex[1], null); a.leaving = true; a.to = "sortie"; } }
   step(dt, quiet) { if (!this.H) return; if (!quiet && this.paused) dt = 0; dt *= this.speed; this.time += dt; const t = this.time;
     for (const a of this.agents) {
+      if (a.nightOff) { a.p.visible = a.hg.visible = a.badge.visible = false; continue; }
       if (a.state === "offstage") { a.wait -= dt; if (a.wait <= 0) { const sp = this.spawnPoint(a.cat); a.pos.set(sp[0], 0, sp[1]); a.plan = this.makePlan(a); a.from = a.cat === "p" ? "Accès conducteurs" : "Extérieur"; a.leaving = false; a.p.visible = true; a.hg.visible = true; a.alpha = 0; this.next(a); } continue; }
       if (a.state === "walk") { const tgt = a.path[a.pi]; if (!tgt) { this.arrive(a); continue; }
         let tx = tgt[0], tz = tgt[1]; const last = a.pi === a.path.length - 1; const prev = a.path[a.pi - 1] || [a.pos.x, a.pos.z];
@@ -440,7 +457,13 @@ export class HubApp {
         if (this.sel === a) { if (!this.destMark) { this.destMark = new THREE.Mesh(new THREE.RingGeometry(.35, .5, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false })); this.destMark.rotation.x = -Math.PI / 2; this.H.scene.add(this.destMark); }
           const e = a.path[a.path.length - 1]; this.destMark.position.set(e[0], .07, e[1]); this.destMark.material.color.set(CATS[a.cat].color); } } }
     if (this.destMark) { this.destMark.visible = !!(this.sel && this.sel.state === "walk"); this.destMark.scale.setScalar(1 + .2 * Math.sin(this.time * 4)); } }
-  applyVisibility() { if (!this.H) return; for (const a of this.agents) { const v = this.show[a.cat] && a.state !== "offstage"; a.p.visible = a.hg.visible = v; } }
+  setNight(on) { const H = this.H, N = H && H.D.night; on = !!on && !!N; this.night = on; const L = this.lit; if (!L) return;
+    L.hemi.intensity = on ? .1 : .55; L.hemi.color.setHex(on ? 0x8a9ccc : 0xffffff); L.sun.intensity = on ? .45 : 2.4; L.sun.color.setHex(on ? 0x8fa6e8 : 0xfff4e6); L.fill.intensity = on ? .04 : .35;
+    H.scene.background.setHex(on ? 0x161c2b : 0xf4f4f2); H.scene.environment = on ? null : this.env; this.nightG.visible = on;
+    for (const a of this.agents) { if (a.cat === "a" && a.fixed) a.nightOff = on && !!N && N.closed.includes(a.cur && a.cur.zone);
+      if (on && !a.fixed && a.state !== "offstage") { a.plan = a.plan.filter((sp) => !N.closed.includes(sp.zone)); const d = a.state === "walk" ? a.dest : a.cur; if (d && N.closed.includes(d.zone)) { if (a.dest && a.dest !== a.cur) a.dest.busy = null; this.next(a); } } }
+    this.emit("night", on); }
+  applyVisibility() { if (!this.H) return; for (const a of this.agents) { const v = !a.nightOff && this.show[a.cat] && a.state !== "offstage"; a.p.visible = a.hg.visible = v; } }
   click(e) { const r = this.canvas.getBoundingClientRect(); this.mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); this.ray.setFromCamera(this.mouse, this.camera);
     const people = []; for (const a of this.agents) if (a.p.visible) a.p.traverse((o) => { if (o.isMesh) people.push(o); });
     let hit = this.ray.intersectObjects(people, false)[0]; if (!hit) { // tolérance : personne la plus proche du rayon
@@ -451,10 +474,12 @@ export class HubApp {
   selectAgent(a) { if (this.sel && this.sel !== a) this.clearFlow(this.sel); this.sel = a; if (a) { this.selZone = null; a.flowDirty = true; } else this.follow = false; this.emit("agent", a); }
   selectZone(z, silent) { if (this.sel) this.clearFlow(this.sel); this.selZone = z; this.sel = null; this.follow = false; if (z && !silent) this.flyTo(new THREE.Vector3(z.cx, (z.y || 0) + .5, z.cz), Math.max(9.5, z.size * 2.6)); this.emit("zone", z); }
   flyTo(target, dist) { const dir = this.camera.position.clone().sub(this.controls.target).normalize(); this.tween = { t: 0, ft: this.controls.target.clone(), tt: target.clone(), fp: this.camera.position.clone(), tp: target.clone().add(dir.multiplyScalar(dist)) }; }
-  resetCamera(instant) { const h = this.home, p = new THREE.Vector3(h.target.x + h.dist * Math.cos(h.el) * Math.sin(h.az), h.target.y + h.dist * Math.sin(h.el), h.target.z + h.dist * Math.cos(h.el) * Math.cos(h.az));
+  // en portrait (téléphone), on recule la caméra pour que tout le Hub tienne dans la largeur
+  homeDist() { const a = this.camera.aspect || 1; return this.home.dist * (a < 1.1 ? Math.min(2.1, 1.0 / a) : 1); }
+  resetCamera(instant) { const h = this.home, D = this.homeDist(), p = new THREE.Vector3(h.target.x + D * Math.cos(h.el) * Math.sin(h.az), h.target.y + D * Math.sin(h.el), h.target.z + D * Math.cos(h.el) * Math.cos(h.az));
     this.follow = false; if (instant) { this.camera.position.copy(p); this.controls.target.copy(h.target); this.controls.update(); this.tween = null; } else this.tween = { t: 0, ft: this.controls.target.clone(), tt: h.target.clone(), fp: this.camera.position.clone(), tp: p }; }
   setFollow(on) { this.follow = !!on && !!this.sel; if (this.follow) { const a = this.sel; this.flyTo(new THREE.Vector3(a.pos.x, 1, a.pos.z), 9); } }
-  resize(w, h) { this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
+  resize(w, h) { const a0 = this.camera.aspect; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); if (this.H && Math.abs(a0 - w / h) > .3 && !this.sel) this.resetCamera(true); }
   render(dt) { if (this.tween) { const tw = this.tween; tw.t = Math.min(1, tw.t + dt / .9); const e = tw.t < .5 ? 4 * tw.t ** 3 : 1 - (-2 * tw.t + 2) ** 3 / 2; this.controls.target.lerpVectors(tw.ft, tw.tt, e); this.camera.position.lerpVectors(tw.fp, tw.tp, e); if (tw.t >= 1) this.tween = null; }
     this.controls.update(); this.cutaway(dt); this.renderer.render(this.H.scene, this.camera); }
   cutaway(dt) { const cp = this.camera.position, el = Math.atan2(cp.y - this.controls.target.y, Math.hypot(cp.x - this.controls.target.x, cp.z - this.controls.target.z));
@@ -478,19 +503,20 @@ const LAYOUTS = {
         { type: "solid", pts: [[10, 5.2], [10, 2.6]] }, { type: "solid", pts: [[10, 1.2], [10, 0]] },
         { type: "solid", pts: [[6.6, 0], [6.6, 3.4], [8.0, 3.4]], accent: true }, { type: "solid", pts: [[9.3, 3.4], [10, 3.4]], accent: true } ], staff: [[8.0, 3.4, 9.3, 3.4], [10, 1.2, 10, 2.6]],
       zones: [ { n: 1, name: "Entrée", cat: "v", rect: [3.3, 7.0, 4.9, 8.8], fn: "Porte vitrée automatique depuis le parvis ; l'accès au Hub est libre." },
-        { n: 2, name: "Comptoir du café · borne visio", cat: "v", rect: [.3, .3, 4.4, 3.9], fn: "Le bar du café-tabac, avec l'écran d'horaires détaillés et la borne Eskale : un conseiller répond en visio, aide les personnes à mobilité réduite et prend en charge les correspondances menacées." },
+        { n: 2, name: "Comptoir du café · borne visio", cat: "v", rect: [.3, .3, 4.4, 3.9], fn: "Le bar du café-tabac et ses toilettes, avec l'écran d'horaires détaillés, le bouton d'alerte et la borne Eskale : un conseiller répond en visio, aide les personnes à mobilité réduite et prend en charge les correspondances menacées." },
         { n: 3, name: "Salle du café", cat: "v", rect: [3.6, 3.9, 7.2, 7.0], fn: "Tables bistrot pour attendre au chaud avec un café ; prises et Wi-Fi." },
         { n: 4, name: "Écran temps réel", cat: "v", rect: [8.1, 3.7, 9.9, 5.1], fn: "Prochains départs train, tram, bus et car, avec le statut « garanti »." },
-        { n: 5, name: "Casiers et distributeur", cat: "v", rect: [6.6, 3.5, 8.1, 5.0], fn: "Consigne à bagages, retrait de colis, boissons." },
+        { n: 5, name: "Colis, casiers et distributeur", cat: "v", rect: [6.6, 3.5, 8.1, 5.0], fn: "Retrait de colis, consigne à bagages, boissons." },
         { n: 6, name: "Espace conducteurs", cat: "p", rect: [6.7, .1, 9.9, 3.3], fn: "Arrière-salle réservée au personnel : pause, café, casiers. Accès direct depuis l'extérieur par la porte de service." },
         { n: 7, name: "Terrasse", cat: "v", rect: [5.6, 8.8, 9.4, 10.6], fn: "Terrasse du café sous le store, face à l'arrêt de car." } ],
       spawn: { v: [[2.0, 11.8, 6, .6], [-3, 9.5, 0, 2]], p: [[12.3, 1.9, 0, 1.2]] },
       population: { v: 9, p: 3, a: 0 },
       build: (F, spot, M0) => {
         // le bar : arrière-bar et bouteilles, comptoir en zinc, tabourets, borne visio Eskale, presse et jeux
-        F.backBar(2.4, .34, 0, 3.6); F.bar(2.5, 1.75, 0, 3.0, { zone: 2, who: "v" }); F.visio(.75, 3.05, 90, { zone: 2, who: "v" }); F.press(5.4, .3, 0, 1.9); F.plant(.8, 4.2, .9);
+        F.backBar(2.95, .34, 0, 2.5); F.bar(3.0, 1.75, 0, 2.4, { zone: 2, who: "v" }); F.wc(.78, .82, 0, 1.3, 1.4, { zone: 2, who: "v" }); F.visio(.75, 3.05, 90, { zone: 2, who: "v" }); F.press(5.4, .3, 0, 1.9); F.plant(.8, 4.2, .9);
         F.sign(5.4, 1.75, .14, 0, 1.9, .5, (c, W, H) => { c.fillStyle = "#6b1d26"; c.fillRect(0, 0, W, H); T_(c, "PRESSE · JEUX · TABAC", W / 2, H * .64, H * .4, "#efe3cc"); });
-        F.sign(2.4, 2.32, .1, 0, 2.6, .34, (c, W, H) => { c.fillStyle = "#2a1a12"; c.fillRect(0, 0, W, H); T_(c, "Café de la Gare", W / 2, H * .72, H * .62, "#e9c98f", 700); });
+        F.sign(2.95, 2.32, .1, 0, 2.4, .34, (c, W, H) => { c.fillStyle = "#2a1a12"; c.fillRect(0, 0, W, H); T_(c, "Café de la Gare", W / 2, H * .72, H * .62, "#e9c98f", 700); });
+        F.sign(.13, .95, 2.3, 90, .4, .4, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = "#d63a3f"; c.beginPath(); c.arc(W / 2, H * .42, W * .3, 0, 7); c.fill(); T_(c, "SOS", W / 2, H * .48, W * .17, "#fff", 800); T_(c, "alerte", W / 2, H * .92, W * .13, "#0b1b4d", 600); }, { back: M0.white }); F.cam(6.3, 2.6, .12, 0); F.cam(9.85, 2.6, 4.9, -90); F.sign(7.3, 2.05, 3.53, 0, 1.6, .26, (c, W, H) => { c.fillStyle = "#18c6b5"; c.fillRect(0, 0, W, H); T_(c, "Retrait de colis · casiers", W / 2, H * .68, H * .5, "#0b1b4d", 700); });
         F.bistro(4.35, 4.9, 0, { zone: 3, who: "v" }); F.bistro(6.0, 6.2, 0, { zone: 3, who: "v" });
         F.tv(9.88, 1.25, 4.4, -90, 1.3, .75, { zone: 4, at: [[-.3, 1.3], [.4, 1.35]] });
         F.lockers(7.05, 3.85, 0, 2, { zone: 5, who: "v" }); F.vending(7.95, 3.9, 0, { zone: 5, who: "v" });
@@ -516,13 +542,15 @@ const LAYOUTS = {
         { n: 2, name: "Guichet Keolis", cat: "v", rect: [2.6, 1.2, 6.8, 4.0], label: [7.4, 3.4], fn: "Le guichet de l'agence, avec l'équipe actuelle : titres, abonnements, information." },
         { n: 3, name: "Espace agence", cat: "v", rect: [.4, 4.4, 9.0, 11.4], label: [6.6, 9.4], fn: "Attente de l'agence en journée, distributeur de titres et fiches horaires." },
         { n: 4, name: "Entrée du Hub Eskale", cat: "v", rect: [11.0, 10.4, 13.6, 12.8], fn: "Je scanne mon titre, la porte s'ouvre ; sans titre, on reste dehors. Ouvert tard le soir, même quand l'agence est fermée." },
-        { n: 5, name: "Salle d'attente Eskale", cat: "v", rect: [9.6, 5.4, 12.8, 10.3], fn: "Au chaud et assis, écran des départs, Wi-Fi et prises ; caméras avec IA et bouton d'alerte." },
+        { n: 5, name: "Salle d'attente Eskale", cat: "v", rect: [9.6, 5.4, 12.8, 10.3], fn: "Au chaud et assis, écran des départs, Wi-Fi, prises et toilettes ; caméras avec IA et bouton d'alerte." },
         { n: 6, name: "Espace de travail", cat: "v", rect: [12.9, .7, 17.2, 9.4], fn: "Postes individuels et table partagée pour travailler pendant l'attente." },
-        { n: 7, name: "Casiers et distributeurs", cat: "v", rect: [9.6, .1, 12.4, 1.6], fn: "Retrait de colis, casiers, café et snacks." },
+        { n: 7, name: "Colis et distributeurs", cat: "v", rect: [9.6, .1, 12.4, 1.6], fn: "Retrait de colis, casiers, café et snacks." },
         { n: 8, name: "Espace conducteurs", cat: "p", rect: [17.5, .1, 19.9, 5.9], fn: "Salle de pause et coin repas, toilettes et casiers, relève à l'abri ; porte de service." },
         { n: 9, name: "Parking vélos", cat: "v", rect: [20.8, 6.8, 24.8, 11.6], fn: "Abri couvert avec arceaux." } ],
       spawn: { v: [[8.5, 15.0, 12, .6], [-2.8, 8, 0, 4], [24.8, 13.8, 1, 1]], p: [[24.6, 2.7, 0, 1.2]] },
       population: { v: 20, p: 5, a: 1 },
+      night: { closed: [1, 2, 3], shutters: [[4.4, 12.16, 5.8, 12.16, 0, 3.0, "Hub Eskale à côté →"], [2.9, 2.64, 6.5, 2.64, 1.08, 2.7]],
+        lights: [[11.4, 2.8, 8.2, 16], [14.6, 2.8, 7.4, 14], [14.4, 2.8, 2.6, 12], [18.7, 2.6, 3.0, 10], [11.9, 2.9, 12.9, 10], [10.3, 2.4, 3.3, 6]] },
       build: (F, spot, M0) => {
         // ===== partie AGENCE KEOLIS (gauche) : sol pierre, guichet, distributeur, fiches horaires =====
         F.guichet(4.7, 2.4, 0, 3.6, 2);
@@ -538,7 +566,8 @@ const LAYOUTS = {
         F.sign(9.56, .9, 10.0, 90, 1.7, 1.2, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); T_(c, "eskale", W * .44, H * .34, H * .26, "#14294b", 800); c.fillStyle = "#18c6b5"; c.beginPath(); c.arc(W * .74, H * .3, H * .035, 0, 7); c.fill(); T_(c, "Hub d'attente · ouvert le soir", W / 2, H * .56, H * .1, "#4a5670", 600); c.fillStyle = "#14294b"; c.fillRect(W * .1, H * .68, W * .8, H * .2); T_(c, "Entrée avec votre titre", W / 2, H * .82, H * .11, "#fff", 700); }, { back: M0.white });
         F.sign(9.56, 1.1, 11.4, 90, .45, .45, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = "#d63a3f"; c.beginPath(); c.arc(W / 2, H * .42, W * .3, 0, 7); c.fill(); T_(c, "SOS", W / 2, H * .48, W * .17, "#fff", 800); T_(c, "alerte", W / 2, H * .92, W * .13, "#0b1b4d", 600); }, { back: M0.white });
         F.cyl(.05, 1.1, M0.steel, 13.35, 0, 11.0); F.box(.18, .26, .1, M0.navy, 13.35, 1.05, 11.0, { r: .02 }); F.nav.markDisc(13.35, 11.0, .2); spot({ zone: 4, x: 12.75, z: 11.0, face: 90, kind: "use", who: "v", dur: [2, 4] });
-        F.lockers(10.4, .32, 0, 2, { zone: 7, who: "v" }); F.vending(11.75, .4, 0, { zone: 7, who: "v" });
+        F.lockers(10.4, .32, 0, 2, { zone: 7, who: "v" }); F.vending(11.75, .4, 0, { zone: 7, who: "v" }); F.sign(10.4, 2.05, .12, 0, 1.5, .26, (c, W, H) => { c.fillStyle = "#18c6b5"; c.fillRect(0, 0, W, H); T_(c, "Retrait de colis · casiers", W / 2, H * .68, H * .5, "#0b1b4d", 700); });
+        F.wc(10.25, 3.3, 90, 2.0, 1.4, { zone: 5, who: "v" }); F.cam(14.2, 2.6, .12, 0); F.cam(16.9, 2.6, .12, 0); F.cam(9.5, 2.6, 7.0, 90);
         F.cubicle(13.6, 1.2, 0, { zone: 6, who: "v" }); F.cubicle(15.2, 1.2, 0, { zone: 6, who: "v" }); F.cubicle(13.6, 3.9, 0, { zone: 6, who: "v" }); F.cubicle(15.2, 3.9, 0, { zone: 6, who: "v" });
         F.tableChairs(15.4, 7.6, 2.4, 1.0, 0, { zone: 6, who: "v", kind: "work", dur: [14, 24] }); F.sofa(15.8, 10.6, 180, 2.4, { zone: 5, who: "v" }); F.plant(16.9, 6.2, .9);
         F.tableChairs(18.7, 3.0, .9, .8, 0, { zone: 8, who: "p", dur: [10, 18] }); F.counter(18.3, .4, 0, 1.4, { zone: 8, who: "p" }); F.lockers(19.6, 1.5, -90, 3, { zone: 8, who: "p" }); F.tv(18.7, 1.4, 5.86, 180, 1.1, .62, { zone: 8, who: "p", at: [[0, 1.2]] });
@@ -561,23 +590,25 @@ const LAYOUTS = {
         { type: "solid", pts: [[0, 6.6], [5.6, 6.6]] }, { type: "solid", pts: [[7.2, 6.6], [8, 6.6], [8, 4.2]] }, { type: "glass", pts: [[8, 4.2], [8, .3]] },
         { type: "solid", pts: [[14.2, 0], [14.2, 3.6], [16.2, 3.6]], accent: true }, { type: "solid", pts: [[17.6, 3.6], [19.4, 3.6], [19.4, 0]], accent: true } ], staff: [[16.2, 3.6, 17.6, 3.6], [17.4, 0, 18.8, 0]],
       zones: [ { n: 1, name: "Entrée", cat: "v", rect: [11.4, 12.6, 13.4, 14.6], fn: "Grande entrée vitrée sur le parvis ; accès libre." },
-        { n: 2, name: "Accueil", cat: "v", rect: [10.9, 7.8, 14.1, 11.2], fn: "Comptoir de l'agent d'escale : information, assistance PMR, correspondances menacées." },
+        { n: 2, name: "Conseiller en visio", cat: "v", rect: [10.9, 7.8, 14.1, 11.2], fn: "Sans agent sur place : bornes visio avec un conseiller, bouton d'alerte et caméras avec IA." },
         { n: 3, name: "Salon d'attente", cat: "v", rect: [14.3, 4.6, 19.8, 11.4], fn: "Canapés et fauteuils au centre du Hub, prises et Wi-Fi." },
         { n: 4, name: "Espace de travail", cat: "v", rect: [20.3, 4.8, 25.6, 10.4], fn: "Grandes tables partagées pour travailler pendant l'attente." },
         { n: 5, name: "Cabines téléphoniques", cat: "v", rect: [20.6, .1, 27.6, 2.4], fn: "Cabines vitrées pour un appel au calme." },
         { n: 6, name: "Écrans multimodaux", cat: "v", rect: [26.6, 3.8, 29.9, 9.2], fn: "Mur d'écrans : train, tram, bus, car en temps réel et statut « garanti »." },
         { n: 7, name: "Café et restauration", cat: "v", rect: [.1, .1, 7.9, 6.5], fn: "Café en concession et tables pour se restaurer." },
-        { n: 8, name: "Casiers et services", cat: "v", rect: [8.3, .1, 13.6, 1.8], fn: "Consigne, retrait de colis, distributeurs." },
+        { n: 8, name: "Colis, toilettes et services", cat: "v", rect: [8.3, .1, 13.6, 4.2], fn: "Retrait de colis, consigne, toilettes, distributeurs." },
         { n: 9, name: "Espace conducteurs", cat: "p", rect: [14.3, .1, 19.3, 3.5], fn: "Réservé au personnel : salle de pause, café, casiers ; accès par la porte de service à l'arrière." },
         { n: 10, name: "Parking vélos", cat: "v", rect: [30.8, 5.2, 35.2, 12.4], fn: "Abri couvert, arceaux et recharge pour vélos électriques." },
         { n: 11, name: "Salon d'entrée", cat: "v", rect: [3.5, 8.0, 9.4, 12.8], fn: "Fauteuils près de l'entrée, mur végétal." } ],
       spawn: { v: [[12.4, 17.0, 14, .6], [-2.8, 10, 0, 5], [35.8, 15.8, 1, 1]], p: [[18.1, -2.6, 2, 0]] },
-      population: { v: 34, p: 7, a: 2 },
+      population: { v: 34, p: 7, a: 0 },
       build: (F, spot, M0) => {
         F.counter(2.0, .4, 0, 3.2, { zone: 7, who: "v" }); F.tableChairs(2.4, 3.2, 1.4, .8, 0, { zone: 7, who: "v" }); F.tableChairs(5.6, 3.2, 1.4, .8, 0, { zone: 7, who: "v" }); F.tableChairs(2.4, 5.4, 1.4, .7, 0, { zone: 7, who: "v" }, 1);
         F.greenWall(.4, 6.78, 5.4, 6.78, 2.5); F.plant(7.4, .6, 1); F.plant(.6, 7.4, 1);
         F.lockers(9.4, .32, 0, 4, { zone: 8, who: "v" }); F.vending(11.4, .4, 0, { zone: 8, who: "v" }); F.vending(12.5, .4, 0, { zone: 8, who: "v" });
-        F.desk(12.5, 9.5, 0, 2); F.plant(10.2, 7.6, 1);
+        F.visio(11.9, 9.6, 0, { zone: 2, who: "v" }); F.visio(13.1, 9.6, 0, { zone: 2, who: "v" }); F.plant(10.2, 7.6, 1);
+        F.wc(9.3, 3.2, 0, 2.0, 1.4, { zone: 8, who: "v" }); F.sign(9.4, 2.05, .12, 0, 1.6, .26, (c, W, H) => { c.fillStyle = "#18c6b5"; c.fillRect(0, 0, W, H); T_(c, "Retrait de colis · casiers", W / 2, H * .68, H * .5, "#0b1b4d", 700); }); F.sign(20.1, .95, .14, 0, .4, .4, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = "#d63a3f"; c.beginPath(); c.arc(W / 2, H * .42, W * .3, 0, 7); c.fill(); T_(c, "SOS", W / 2, H * .48, W * .17, "#fff", 800); T_(c, "alerte", W / 2, H * .92, W * .13, "#0b1b4d", 600); }, { back: M0.white }); F.sign(10.6, .95, 9.6, 0, .4, .4, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = "#d63a3f"; c.beginPath(); c.arc(W / 2, H * .42, W * .3, 0, 7); c.fill(); T_(c, "SOS", W / 2, H * .48, W * .17, "#fff", 800); T_(c, "alerte", W / 2, H * .92, W * .13, "#0b1b4d", 600); }, { back: M0.white });
+        F.cam(6.5, 2.6, .12, 0); F.cam(24.2, 2.6, .12, 0); F.cam(29.85, 2.6, 10.2, -90);
         F.rug(16.8, 8.2, 4.4, 4); F.coffeeTable(16.8, 8.2, .5); F.sofa(16.8, 6.1, 0, 2.6, { zone: 3 }); F.sofa(16.8, 10.3, 180, 2.6, { zone: 3 }); F.armchair(14.7, 8.2, 90, { zone: 3 }); F.armchair(18.9, 8.2, -90, { zone: 3 });
         F.tableChairs(22.8, 6.0, 3.2, 1.0, 0, { zone: 4, who: "v", kind: "work", dur: [14, 24] }); F.tableChairs(22.8, 9.2, 3.2, 1.0, 0, { zone: 4, who: "v", kind: "work", dur: [14, 24] });
         F.booth(21.6, 1.4, 0, { zone: 5, who: "v" }); F.booth(23.3, 1.4, 0, { zone: 5, who: "v" }); F.booth(25.0, 1.4, 0, { zone: 5, who: "v" }); F.plant(26.8, .6, 1);
@@ -594,7 +625,7 @@ const LAYOUTS = {
         F.totem(18.0, 16.4, 0, 3.0, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); T_(c, "eskale", W / 2, H * .12, W * .27, "#14294b", 800); c.fillStyle = "#18c6b5"; c.beginPath(); c.arc(W * .86, H * .105, W * .04, 0, 7); c.fill(); T_(c, "by Keolis", W / 2, H * .17, W * .11, "#4a5670", 500);
           [["Train", "#14294b"], ["Tram", "#2f6bff"], ["Bus", "#d04a3a"], ["Car", "#f5a524"], ["Vélo", "#14c38e"]].forEach(([s, col], i) => { c.fillStyle = col; c.fillRect(W * .18, H * (.26 + i * .13), W * .64, H * .09); T_(c, s, W / 2, H * (.325 + i * .13), W * .14, "#fff", 700); }); }, M0.oak);
         spot({ zone: 1, x: 12.4, z: 12.4, face: 180, kind: "wait", who: "v", dur: [4, 7] }); spot({ zone: 10, x: 32.0, z: 9.0, face: 90, kind: "use", who: "v", dur: [5, 8] });
-        spot({ zone: 3, x: 19.9, z: 11.8, face: 200, kind: "talk", who: "v", dur: [8, 12] }); spot({ zone: 3, x: 19.9, z: 12.6, face: 20, kind: "talk", who: "v", dur: [8, 12] }); spot({ zone: 6, x: 27.6, z: 9.8, face: 90, kind: "wait", who: "a", dur: [10, 16] });
+        spot({ zone: 3, x: 19.9, z: 11.8, face: 200, kind: "talk", who: "v", dur: [8, 12] }); spot({ zone: 3, x: 19.9, z: 12.6, face: 20, kind: "talk", who: "v", dur: [8, 12] }); spot({ zone: 6, x: 27.6, z: 9.8, face: 90, kind: "wait", who: "v", dur: [10, 16] });
       } };
   }
 };
