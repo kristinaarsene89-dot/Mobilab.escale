@@ -1,6 +1,6 @@
 // =====================================================================================
 //  Keolis Mobility Hub · moteur 3D interactif (three.js r160)
-//  - 3 prototypes reconstruits en 3D (S compact, M intermédiaire, L complet) d'après les visuels de référence
+//  - 3 prototypes reconstruits en 3D : S café-tabac partenaire, M agence Keolis, L nouveau bâtiment
 //  - personnages articulés (marche, assis, discussion, consultation d'écran, utilisation d'équipements)
 //  - navigation sur grille (A* + lissage) : les trajectoires évitent murs, vitrages et mobilier
 //  - zones numérotées, halos par catégorie, badges de destination, parcours, suivi caméra
@@ -29,9 +29,13 @@ function makeMats() {
   const board = tex(640, 360, (g, w, h) => { g.fillStyle = "#0b1b4d"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "bold 34px Arial"; g.fillText("Départs · Keolis Mobility Hub", 22, 50);
     [["17:58", "TER  Nice-Ville", "#14c38e", "garanti"], ["18:03", "BUS 20  Promenade", "#14c38e", "garanti"], ["18:06", "TRAM  Aéroport", "#6ea8ff", "à l'heure"], ["18:10", "CAR 59  Carros", "#f5a524", "+5 min"]].forEach((r, i) => {
       const y = 112 + i * 62; g.fillStyle = "#ffcc33"; g.font = "bold 30px Arial"; g.fillText(r[0], 22, y); g.fillStyle = "#e8eeff"; g.font = "28px Arial"; g.fillText(r[1], 132, y); g.fillStyle = r[2]; g.fillRect(470, y - 26, 148, 36); g.fillStyle = "#fff"; g.font = "bold 22px Arial"; g.fillText(r[3], 484, y - 1); }); });
+  const stone = tex(512, 512, (g, w, h) => { g.fillStyle = "#b9bbbd"; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 128) for (let x = 0; x < w; x += 128) { const v = 214 + R() * 14; g.fillStyle = `rgb(${v},${v},${v - 3})`; g.fillRect(x + 2, y + 2, 124, 124); for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(150,150,150,${R() * .12})`; g.fillRect(x + R() * 124, y + R() * 124, 2 + R() * 3, 2 + R() * 3); } } });
+  const clad = tex(1024, 256, (g, w, h) => { for (let x = 0; x < w; x += 16) { const v = 170 + R() * 30; g.fillStyle = `rgb(${v + 30},${v - 2},${v - 50})`; g.fillRect(x, 0, 13, h); g.fillStyle = "rgba(60,40,20,.55)"; g.fillRect(x + 13, 0, 3, h); } });
   const glass = new THREE.MeshPhysicalMaterial({ color: 0xcfe2e6, roughness: .04, metalness: 0, transparent: true, opacity: .22, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
   return { wood: mat(0xffffff, { map: wood, roughness: .55 }), woodTex: wood, pave: mat(0xffffff, { map: pave, roughness: .95 }), paveTex: pave, green: mat(0xffffff, { map: green, roughness: 1 }), greenTex: green, tiles: mat(0xffffff, { map: tiles, roughness: .9 }), tilesTex: tiles,
-    board: new THREE.MeshBasicMaterial({ map: board, toneMapped: false }), glass,
+    board: new THREE.MeshBasicMaterial({ map: board, toneMapped: false }), glass, stone: mat(0xffffff, { map: stone, roughness: .45 }), clad: mat(0xffffff, { map: clad, roughness: .7 }),
+    darkwood: mat(0x4a2e1f, { roughness: .5 }), zinc: mat(0xb8bcc0, { roughness: .25, metalness: .85 }), marble: mat(0xf2efe8, { roughness: .2 }), rattan: mat(0xb8874c, { roughness: .8 }), burgundy: mat(0x5e1b22, { roughness: .85 }),
+    navy: mat(0x14294b, { roughness: .5 }), redTabac: mat(0xc8202b, { roughness: .5 }),
     wall: mat(0xf3f2ee, { roughness: .92 }), rim: mat(0xfbfbf9, { roughness: .8 }), base: mat(0xbdbab3, { roughness: 1 }), sage: mat(0x7f9f93, { roughness: .9 }), sageL: mat(0xa9c1b7, { roughness: .9 }), teal: mat(0x5d8a84, { roughness: .7 }),
     frame: mat(0x1d2126, { roughness: .4, metalness: .6 }), fabric: mat(0x6f978c, { roughness: 1 }), fabric2: mat(0x8fb0a5, { roughness: 1 }), white: mat(0xfafaf8, { roughness: .45 }), oak: mat(0xc9a06e, { roughness: .55 }),
     black: mat(0x15181d, { roughness: .4, metalness: .2 }), steel: mat(0xaab1bb, { roughness: .3, metalness: .8 }), grey: mat(0xe4e6e9, { roughness: .6 }), pot: mat(0xd9d4cc, { roughness: .85 }), potDark: mat(0x3a3d42, { roughness: .7 }),
@@ -131,7 +135,8 @@ function pose(p, mode, ph, t, extra = 0) { const u = p.userData, sL = u.L, sR = 
 
 /* ---------------- construction d'un hub ---------------- */
 export function buildHub(key) {
-  const D = LAYOUTS[key](); const M = makeMats(); const scene = new THREE.Scene(); const root = new THREE.Group(); scene.add(root);
+  const D = LAYOUTS[key](); const M = makeMats(); const TH = D.theme || {};
+  if (TH.wall) M.wall.color.setHex(TH.wall); if (TH.rim) M.rim.color.setHex(TH.rim); if (TH.accent) M.teal.color.setHex(TH.accent); if (TH.wallMat) M.wall = M[TH.wallMat]; const scene = new THREE.Scene(); const root = new THREE.Group(); scene.add(root);
   const nav = new NavGrid(D.bounds[0], D.bounds[1], D.bounds[2], D.bounds[3]); const spots = [], zones = [], pick = [];
   const add = (geo, m, x, y, z, o = {}) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); me.castShadow = o.cast !== false; me.receiveShadow = o.recv !== false; if (o.ry) me.rotation.y = o.ry; if (o.rx) me.rotation.x = o.rx; (o.parent || root).add(me); return me; };
   const box = (w, h, d, m, x, y, z, o = {}) => add(o.r ? new RoundedBoxGeometry(w, h, d, 3, Math.min(o.r, w / 2.01, h / 2.01, d / 2.01)) : new THREE.BoxGeometry(w, h, d), m, x, y + h / 2, z, o);
@@ -145,7 +150,7 @@ export function buildHub(key) {
   // sol, parvis, socle
   { const g = new THREE.ExtrudeGeometry(shapeFrom(D.site), { depth: .35, bevelEnabled: true, bevelSize: .12, bevelThickness: .08, bevelSegments: 3 }); g.rotateX(-Math.PI / 2); const me = new THREE.Mesh(g, M.base); me.position.y = -.43; me.receiveShadow = true; root.add(me); }
   { const g = new THREE.ShapeGeometry(shapeFrom(D.site)); g.rotateX(-Math.PI / 2); uvWorld(g, 4); M.paveTex.repeat.set(1, 1); const me = new THREE.Mesh(g, M.pave); me.position.y = .012; me.receiveShadow = true; root.add(me); }
-  { const g = new THREE.ShapeGeometry(shapeFrom(D.floor)); g.rotateX(-Math.PI / 2); uvWorld(g, 5); const me = new THREE.Mesh(g, M.wood); me.position.y = .05; me.receiveShadow = true; root.add(me); flat(D.floor, M.rim, .0, .045); }
+  { const g = new THREE.ShapeGeometry(shapeFrom(D.floor)); g.rotateX(-Math.PI / 2); uvWorld(g, 5); const me = new THREE.Mesh(g, M[TH.floor] || M.wood); me.position.y = .05; me.receiveShadow = true; root.add(me); flat(D.floor, M.rim, .0, .045); }
   // murs (pleins et vitrés), avec la corniche blanche arrondie des visuels
   const T = .22, cut = []; const fc = D.floor.reduce((o, p) => [o[0] + p[0] / D.floor.length, o[1] + p[1] / D.floor.length], [0, 0]);
   for (const w of D.walls) { const pts = w.pts, H = w.h || 3.0, glass = w.type === "glass", low = w.type === "low"; let acc = 99;
@@ -215,9 +220,77 @@ export function buildHub(key) {
       cyl(.06, 3.05, M.frame, cx, 0, z0 + .1); cyl(.06, 3.05, M.frame, cx, 0, z1 - .1); },
     rug: (x, z, w, d) => box(w, .012, d, M.rug, x, .052, z, { cast: false, r: .005 }),
     lamp: (x, z) => { cyl(.025, 1.55, M.black, x, 0, z); cyl(.2, .26, M.cream, x, 1.5, z, { r2: .12, open: false }); cyl(.18, .02, M.black, x, 0, z); nav.markDisc(x, z, .25); },
-    partition: (pts, h = 1.3) => D.walls.push({ type: "low", pts, h })
+    partition: (pts, h = 1.3) => D.walls.push({ type: "low", pts, h }),
+    // enseigne, affiche ou écran : texture dessinée, posée face à +z local
+    sign: (x, y, z, ry, w, h, draw, o = {}) => { const g = grp(x, z, ry), ppm = o.ppm || 180, t = tex(Math.round(w * ppm), Math.round(h * ppm), draw);
+      const m = o.basic ? new THREE.MeshBasicMaterial({ map: t, transparent: !!o.alpha, toneMapped: false, side: o.both ? THREE.DoubleSide : THREE.FrontSide }) : mat(0xffffff, { map: t, roughness: .55, transparent: !!o.alpha, side: o.both ? THREE.DoubleSide : THREE.FrontSide });
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(0, y + h / 2, o.back ? .036 : .005); p.receiveShadow = true; g.add(p);
+      if (o.back) box(w + .05, h + .05, .06, o.back, 0, y - .025, 0, { parent: g }); return g; },
+    // store banne rayé avec lambrequin
+    awning: (x0, x1, z, depth, y, draw) => { const w = x1 - x0, drop = .5, L = Math.hypot(depth, drop), g = new THREE.Group(); g.position.set((x0 + x1) / 2, y, z); g.rotation.x = Math.atan2(drop, depth); root.add(g);
+      const t = tex(1024, 128, (c, W, H) => { for (let i = 0; i < 32; i++) { c.fillStyle = i % 2 ? "#efe3cc" : "#6b1d26"; c.fillRect(i * W / 32, 0, W / 32 + 1, H); } });
+      add(new THREE.BoxGeometry(w, .03, L), mat(0xffffff, { map: t, roughness: .9 }), 0, 0, L / 2, { parent: g });
+      for (const s of [-1, 1]) { const a = add(new THREE.CylinderGeometry(.02, .02, L, 8), M.black, s * (w / 2 - .2), -.05, L / 2, { parent: g }); a.rotation.x = Math.PI / 2; }
+      F.sign((x0 + x1) / 2, y - drop - .34, z + depth + .02, 0, w, .34, draw, { ppm: 150 }); },
+    // comptoir de bar : zinc, machine à expresso, pompes à bière, tabourets
+    bar: (x, z, ry, w, sp) => { const g = grp(x, z, ry); box(w, 1.02, .6, M.darkwood, 0, 0, 0, { parent: g, r: .02 }); box(w + .1, .05, .72, M.zinc, 0, 1.02, .04, { parent: g, r: .01 });
+      for (let i = 0; i < Math.floor(w / .3); i++) box(.02, .8, .02, M.oak, -w / 2 + .15 + i * .3, .1, .305, { parent: g });
+      box(.62, .42, .45, M.zinc, -w / 2 + .55, 1.07, -.05, { parent: g, r: .03 }); box(.5, .12, .02, M.black, -w / 2 + .55, 1.3, .18, { parent: g }); for (const d of [-.15, .15]) cyl(.025, .12, M.black, -w / 2 + .55 + d, 1.12, .2, { parent: g });
+      for (let i = 0; i < 3; i++) { cyl(.025, .42, M.zinc, .2 + i * .18, 1.07, -.05, { parent: g }); cyl(.045, .1, M.black, .2 + i * .18, 1.46, -.05, { parent: g }); }
+      for (let i = 0; i < 4; i++) cyl(.06, .13, M.white, w / 2 - .3 - i * .14, 1.07, .12, { parent: g, r2: .045 });
+      nav.markRect(x, z, w, .6, ry * Math.PI / 180, .2);
+      const n = Math.max(1, Math.floor(w / .75)); for (let i = 0; i < n; i++) { const lx = -w / 2 + (w / n) * (i + .5); cyl(.17, .05, M.burgundy, lx, .74, .62, { parent: g }); cyl(.025, .74, M.black, lx, 0, .62, { parent: g }); cyl(.16, .02, M.black, lx, 0, .62, { parent: g });
+        if (sp) { const [sx, sz] = toW(g, lx, .78); spot(Object.assign({ x: sx, z: sz, face: ry + 180, kind: "drink", dur: [7, 12] }, sp)); } } },
+    // arrière-bar : meuble, étagères de bouteilles, miroir
+    backBar: (x, z, ry, w) => { const g = grp(x, z, ry); box(w, .9, .45, M.darkwood, 0, 0, 0, { parent: g }); box(w + .04, .04, .48, M.marble, 0, .9, 0, { parent: g });
+      box(w, 1.0, .03, M.steel, 0, 1.25, -.2, { parent: g }); const cols = [0x2f5d3a, 0x7a3b1e, 0xd9c27a, 0x3a1f14, 0x9fc3c9, 0x8a1e2b];
+      for (const yy of [1.3, 1.75]) { box(w, .03, .26, M.oak, 0, yy, -.08, { parent: g }); for (let i = 0; i < Math.floor(w / .13); i++) { const c = mat(cols[(i * 7 + (yy > 1.5 ? 3 : 0)) % 6], { roughness: .15 }); cyl(.035, .24 + (i % 3) * .04, c, -w / 2 + .1 + i * .13, yy + .03, -.08, { parent: g, seg: 10 }); } }
+      box(w, .06, .3, M.darkwood, 0, 2.25, -.07, { parent: g }); nav.markRect(x, z, w, .45, ry * Math.PI / 180, .2); },
+    // table bistrot ronde en marbre + chaises en rotin
+    bistro: (x, z, ry, sp) => { cyl(.32, .03, M.marble, x, .73, z, { seg: 28 }); cyl(.03, .72, M.black, x, 0, z, { seg: 10 }); cyl(.2, .02, M.black, x, 0, z);
+      const g = grp(x, z, ry); for (const s of [-1, 1]) { const c = grp(...toW(g, s * .58, 0), ry - s * 90); box(.42, .05, .42, M.rattan, 0, .44, 0, { parent: c, r: .02 }); box(.42, .42, .05, M.rattan, 0, .48, -.2, { parent: c, r: .02 }); for (const [a, b] of [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]]) cyl(.015, .44, M.rattan, a, 0, b, { parent: c, seg: 6 });
+        nav.markRect(c.position.x, c.position.z, .42, .42, 0, .06); if (sp) spot(Object.assign({ x: c.position.x, z: c.position.z, face: ry - s * 90, kind: "sit", seat: true, dur: [12, 20] }, sp)); }
+      nav.markDisc(x, z, .45); },
+    // présentoir presse / jeux
+    press: (x, z, ry, w) => { const g = grp(x, z, ry); box(w, 1.5, .35, M.darkwood, 0, 0, 0, { parent: g }); const cs = [0xd23a3a, 0x2f6bff, 0xf5c542, 0x14c38e, 0xffffff, 0x222222, 0xe07a2f];
+      for (let r = 0; r < 4; r++) for (let i = 0; i < Math.floor(w / .26); i++) { const b = box(.22, .3, .02, mat(cs[(r * 3 + i) % 7], { roughness: .6 }), -w / 2 + .15 + i * .26, .2 + r * .33, .19, { parent: g }); b.rotation.x = -.15; }
+      nav.markRect(x, z, w, .35, ry * Math.PI / 180, .2); },
+    // borne visio : écran sur pied avec l'agent d'escale à distance
+    visio: (x, z, ry, sp) => { const g = grp(x, z, ry); cyl(.05, 1.1, M.frame, 0, 0, 0, { parent: g }); cyl(.25, .03, M.frame, 0, 0, 0, { parent: g }); box(.62, .95, .07, M.black, 0, 1.0, 0, { parent: g, r: .02 });
+      const t = tex(256, 384, (c, W, H) => { c.fillStyle = "#0b1b4d"; c.fillRect(0, 0, W, H); c.fillStyle = "#c9d6ff"; c.fillRect(20, 20, W - 40, 220); c.fillStyle = "#e0b08a"; c.beginPath(); c.arc(W / 2, 110, 42, 0, 7); c.fill(); c.fillStyle = "#f5a524"; c.fillRect(W / 2 - 70, 160, 140, 80); c.fillStyle = "#fff"; c.font = "bold 26px Arial"; c.textAlign = "center"; c.fillText("Agent Eskale", W / 2, 290); c.font = "20px Arial"; c.fillText("en visio · 7j/7", W / 2, 325); c.fillStyle = "#14c38e"; c.fillRect(W / 2 - 60, 345, 120, 26); });
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(.55, .86), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); p.position.set(0, 1.475, .04); g.add(p); nav.markDisc(x, z, .4);
+      if (sp) { const [sx, sz] = toW(g, 0, .7); spot(Object.assign({ x: sx, z: sz, face: ry + 180, kind: "talk", dur: [7, 12] }, sp)); } },
+    // guichet d'agence : comptoir, vitres, enseigne et cloison de marque derrière l'agent
+    guichet: (x, z, ry, w, zone) => { const g = grp(x, z, ry); box(w, 1.05, .7, M.white, 0, 0, 0, { parent: g, r: .02 }); box(w + .06, .05, .78, M.oak, 0, 1.05, 0, { parent: g }); box(w, .12, .02, M.navy, 0, .8, .36, { parent: g });
+      add(new THREE.BoxGeometry(w - .3, .55, .02), M.glass, 0, 1.4, .1, { parent: g, cast: false }); box(.45, .3, .03, M.black, -.3, 1.12, -.2, { parent: g, rx: -.2 }); box(.45, .3, .03, M.black, .6, 1.12, -.2, { parent: g, rx: -.2 });
+      nav.markRect(x, z, w, .7, ry * Math.PI / 180, .2);
+      const [px, pz] = toW(g, 0, -1.3); F.sign(px, 0, pz, ry, w + .3, 2.7, (c, W, H) => { c.fillStyle = "#14294b"; c.fillRect(0, 0, W, H); c.fillStyle = "#fff"; c.font = `800 ${H * .2}px Arial`; c.textAlign = "center"; c.fillText("Keolis", W / 2, H * .38); c.font = `500 ${H * .055}px Arial`; c.fillText("Agence commerciale · Point Eskale", W / 2, H * .5); c.fillStyle = "#18c6b5"; c.fillRect(W * .3, H * .56, W * .4, H * .012); c.fillStyle = "#c9d6ff"; c.font = `500 ${H * .045}px Arial`; c.fillText("Abonnements · Titres · Information · Objets trouvés", W / 2, H * .66); }, { back: M.white });
+      nav.markRect(px, pz, w + .3, .1, ry * Math.PI / 180, .15);
+      const [ax, az] = toW(g, 0, -.6), [cx, cz] = toW(g, 0, .9), [dx, dz] = toW(g, w / 2 - .3, 1.5);
+      spot({ zone, x: ax, z: az, face: ry, kind: "desk", who: "a", role: "desk" }); spot({ zone, x: cx, z: cz, face: ry + 180, kind: "talk", who: "v", dur: [6, 10] }); spot({ zone, x: dx, z: dz, face: ry + 180, kind: "wait", who: "v", dur: [5, 9] }); },
+    // rangée de sièges sur poutre (salle d'attente d'agence)
+    beam: (x, z, ry, n, sp) => { const g = grp(x, z, ry), w = n * .56; box(w, .06, .08, M.steel, 0, .32, 0, { parent: g }); for (const s of [-1, 1]) { box(.06, .32, .5, M.steel, s * (w / 2 - .25), 0, 0, { parent: g }); }
+      for (let i = 0; i < n; i++) { const lx = -w / 2 + .28 + i * .56; box(.5, .05, .46, M.navy, lx, .42, .03, { parent: g, r: .02 }); const b = box(.5, .5, .04, M.navy, lx, .47, -.22, { parent: g, r: .02 }); b.rotation.x = -.12;
+        if (sp) { const [sx, sz] = toW(g, lx, .05); spot(Object.assign({ x: sx, z: sz, face: ry, kind: "sit", seat: true }, sp)); } }
+      nav.markRect(x, z, w, .55, ry * Math.PI / 180, .12); },
+    // distributeur de titres
+    tvm: (x, z, ry, sp) => { const g = grp(x, z, ry); box(.75, 1.8, .55, M.navy, 0, 0, 0, { parent: g, r: .04 }); const t = tex(200, 300, (c, W, H) => { c.fillStyle = "#e8eeff"; c.fillRect(0, 0, W, H); c.fillStyle = "#14294b"; c.fillRect(0, 0, W, 60); c.fillStyle = "#fff"; c.font = "bold 26px Arial"; c.textAlign = "center"; c.fillText("Titres", W / 2, 40); c.fillStyle = "#18c6b5"; for (let i = 0; i < 4; i++) c.fillRect(30, 90 + i * 48, W - 60, 34); });
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(.42, .6), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); p.position.set(0, 1.2, .28); g.add(p); box(.3, .08, .05, M.black, 0, .7, .28, { parent: g });
+      nav.markRect(x, z, .75, .55, ry * Math.PI / 180, .2); if (sp) { const [sx, sz] = toW(g, 0, .8); spot(Object.assign({ x: sx, z: sz, face: ry + 180, kind: "use", dur: [5, 8] }, sp)); } },
+    // présentoir de fiches horaires
+    rack: (x, z, ry) => { const g = grp(x, z, ry); box(.7, 1.5, .25, M.white, 0, 0, 0, { parent: g }); const cs = [0x14294b, 0x18c6b5, 0xf5a524, 0xd04a3a, 0x2f6bff];
+      for (let r = 0; r < 4; r++) for (let i = 0; i < 3; i++) box(.18, .26, .02, mat(cs[(r + i) % 5], { roughness: .6 }), -.22 + i * .22, .3 + r * .3, .14, { parent: g }); nav.markRect(x, z, .7, .25, ry * Math.PI / 180, .2); },
+    // marquise d'entrée avec bandeau d'enseigne
+    marquise: (x0, x1, z, depth, y, draw) => { const w = x1 - x0; box(w, .16, depth, M.white, (x0 + x1) / 2, y, z + depth / 2, { r: .03 }); F.sign((x0 + x1) / 2, y - .02, z + depth + .01, 0, w, .2, draw, { ppm: 200 }); },
+    // totem signalétique double face
+    totem: (x, z, ry, h, draw, m) => { const g = grp(x, z, ry); box(.8, h, .2, m || M.navy, 0, 0, 0, { parent: g, r: .03 }); for (const s of [1, -1]) { const t = tex(160, Math.round(160 * h / .7), draw); const p = new THREE.Mesh(new THREE.PlaneGeometry(.7, h - .1), mat(0xffffff, { map: t, roughness: .5 })); p.position.set(0, h / 2, s * .105); p.rotation.y = s > 0 ? 0 : Math.PI; g.add(p); }
+      nav.markRect(x, z, .8, .2, ry * Math.PI / 180, .2); },
+    // auvent en lames de chêne sur poteaux bois
+    pergola: (x0, z0, x1, z1, y) => { const cols = []; for (let x = x0; x <= x1 + .01; x += (x1 - x0) / Math.max(1, Math.round((x1 - x0) / 3))) cols.push(x);
+      for (const x of cols) { box(.2, y, .2, M.oak, x, 0, z1, {}); nav.markDisc(x, z1, .25); } box(x1 - x0 + .3, .28, .24, M.oak, (x0 + x1) / 2, y - .1, z1); box(x1 - x0 + .3, .28, .24, M.oak, (x0 + x1) / 2, y - .1, z0);
+      for (let x = x0; x <= x1; x += .32) box(.08, .22, z1 - z0 + .3, M.oak, x, y + .18, (z0 + z1) / 2); box(x1 - x0 + .3, .06, z1 - z0 + .3, M.glass, (x0 + x1) / 2, y + .42, (z0 + z1) / 2, { cast: false }); }
   };
-  F.M0 = M; D.build(F, spot, M);
+  F.M0 = M; F.box = box; F.cyl = cyl; F.nav = nav; D.build(F, spot, M);
   // zones : sol coloré (sélection) + numéro
   for (const zd of D.zones) { const [x0, z0, x1, z1] = zd.rect, w = x1 - x0, d = z1 - z0;
     const m = new THREE.MeshBasicMaterial({ color: CATS[zd.cat === "p" ? "p" : "v"].color, transparent: true, opacity: 0, depthWrite: false });
@@ -392,46 +465,55 @@ export class HubApp {
    PLANS DES TROIS PROTOTYPES (mètres) — reconstruits d'après les visuels de référence
    ===================================================================================== */
 const arc = (cx, cz, r, a0, a1, n = 10) => { const o = []; for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; o.push([+(cx + r * Math.cos(a)).toFixed(3), +(cz + r * Math.sin(a)).toFixed(3)]); } return o; };
+const T_ = (c, s, x, y, px, col, wt = 700, al = "center") => { c.font = `${wt} ${px}px Arial`; c.fillStyle = col; c.textAlign = al; c.fillText(s, x, y); };
 const LAYOUTS = {
-  /* ---------- HUB S : format compact (≈ 80 m²) ---------- */
+  /* ---------- HUB S : le café-tabac du village qui accueille le Point Eskale (≈ 80 m²) ---------- */
   S: () => {
     const floor = [[0, 0], [10, 0], [10, 6.5], ...arc(8.5, 6.5, 1.5, 0, 90, 6), [2.5, 8], ...arc(2.5, 5.5, 2.5, 90, 180, 8), [0, 0]];
-    return { bounds: [-4, -3, 14.5, 13.5], floor, site: [[-3.4, -1.2], [12.8, -1.2], [12.8, 8.5], [8.5, 12.4], [-3.4, 12.4]],
+    return { theme: { floor: "tiles", wall: 0xe9dcc4, rim: 0xf4ece0 }, bounds: [-4, -3, 14.5, 13.5], floor, site: [[-3.4, -1.2], [12.8, -1.2], [12.8, 8.5], [8.5, 12.4], [-3.4, 12.4]],
       walls: [ { type: "solid", pts: [[0, 0], [10, 0]] }, { type: "solid", pts: [[0, 0], [0, 3]] },
         { type: "glass", pts: [[0, 3], ...arc(2.5, 5.5, 2.5, 180, 90, 8).slice(0), [3.3, 8]].filter((p, i, A) => i === 0 || p[0] !== A[i - 1][0] || p[1] !== A[i - 1][1]).reduce((o, p, i) => (i === 0 ? [[0, 3], [0, 5.5]] : o.concat([p])), []) },
         { type: "glass", pts: [[4.9, 8], [8.5, 8], ...arc(8.5, 6.5, 1.5, 90, 0, 6), [10, 5.2]] },
         { type: "solid", pts: [[10, 5.2], [10, 2.6]] }, { type: "solid", pts: [[10, 1.2], [10, 0]] },
         { type: "solid", pts: [[6.6, 0], [6.6, 3.4], [8.0, 3.4]], accent: true }, { type: "solid", pts: [[9.3, 3.4], [10, 3.4]], accent: true } ], staff: [[8.0, 3.4, 9.3, 3.4], [10, 1.2, 10, 2.6]],
       zones: [ { n: 1, name: "Entrée", cat: "v", rect: [3.3, 7.0, 4.9, 8.8], fn: "Porte vitrée automatique depuis le parvis ; l'accès au Hub est libre." },
-        { n: 2, name: "Accueil visio", cat: "v", rect: [1.0, .3, 3.8, 3.9], fn: "Comptoir avec écran : un agent d'escale du Hub pôle répond en visio, aide les personnes à mobilité réduite et prend en charge les correspondances menacées." },
-        { n: 3, name: "Salon d'attente", cat: "v", rect: [3.6, 3.9, 7.2, 7.0], fn: "Fauteuils et table basse pour attendre au chaud ; prises et Wi-Fi." },
+        { n: 2, name: "Comptoir du café · borne visio", cat: "v", rect: [.3, .3, 4.4, 3.9], fn: "Le bar du café-tabac, avec la borne Eskale : un agent d'escale du Hub pôle répond en visio, aide les personnes à mobilité réduite et prend en charge les correspondances menacées." },
+        { n: 3, name: "Salle du café", cat: "v", rect: [3.6, 3.9, 7.2, 7.0], fn: "Tables bistrot pour attendre au chaud avec un café ; prises et Wi-Fi." },
         { n: 4, name: "Écran temps réel", cat: "v", rect: [8.1, 3.7, 9.9, 5.1], fn: "Prochains départs train, tram, bus et car, avec le statut « garanti »." },
         { n: 5, name: "Casiers et distributeur", cat: "v", rect: [6.6, 3.5, 8.1, 5.0], fn: "Consigne à bagages, retrait de colis, boissons." },
-        { n: 6, name: "Espace conducteurs", cat: "p", rect: [6.7, .1, 9.9, 3.3], fn: "Réservé au personnel : pause, café, casiers. Accès direct depuis l'extérieur par la porte de service." } ],
+        { n: 6, name: "Espace conducteurs", cat: "p", rect: [6.7, .1, 9.9, 3.3], fn: "Arrière-salle réservée au personnel : pause, café, casiers. Accès direct depuis l'extérieur par la porte de service." },
+        { n: 7, name: "Terrasse", cat: "v", rect: [5.6, 8.8, 9.4, 10.6], fn: "Terrasse du café sous le store, face à l'arrêt de car." } ],
       spawn: { v: [[2.0, 11.8, 6, .6], [-3, 9.5, 0, 2]], p: [[12.3, 1.9, 0, 1.2]] },
       population: { v: 9, p: 3, a: 0 },
       build: (F, spot, M0) => {
-        F.desk(2.4, 2.0, 0, 2); F.tv(2.4, 1.1, 2.62, 0, .7, .45, null); F.greenWall(3.4, .12, 6.4, .12, 2.6); F.plant(.55, .55, 1.1); F.plant(3.0, .6, .8); F.plant(.8, 4.2, .9);
-        F.rug(5.4, 5.45, 3, 2.6); F.coffeeTable(5.4, 5.45, .42); for (const [x, z, ry] of [[4.25, 4.65, 55], [6.55, 4.65, -55], [4.25, 6.3, 125], [6.55, 6.3, -125]]) F.armchair(x, z, ry, { zone: 3 });
+        // le bar : arrière-bar et bouteilles, comptoir en zinc, tabourets, borne visio Eskale, presse et jeux
+        F.backBar(2.4, .34, 0, 3.6); F.bar(2.5, 1.75, 0, 3.0, { zone: 2, who: "v" }); F.visio(.75, 3.05, 90, { zone: 2, who: "v" }); F.press(5.4, .3, 0, 1.9); F.plant(.8, 4.2, .9);
+        F.sign(5.4, 1.75, .14, 0, 1.9, .5, (c, W, H) => { c.fillStyle = "#6b1d26"; c.fillRect(0, 0, W, H); T_(c, "PRESSE · JEUX · TABAC", W / 2, H * .64, H * .4, "#efe3cc"); });
+        F.sign(2.4, 2.32, .1, 0, 2.6, .34, (c, W, H) => { c.fillStyle = "#2a1a12"; c.fillRect(0, 0, W, H); T_(c, "Café de la Gare", W / 2, H * .72, H * .62, "#e9c98f", 700); });
+        F.bistro(4.35, 4.9, 0, { zone: 3, who: "v" }); F.bistro(6.0, 6.2, 0, { zone: 3, who: "v" });
         F.tv(9.88, 1.25, 4.4, -90, 1.3, .75, { zone: 4, at: [[-.3, 1.3], [.4, 1.35]] });
         F.lockers(7.05, 3.85, 0, 2, { zone: 5, who: "v" }); F.vending(7.95, 3.9, 0, { zone: 5, who: "v" });
         F.sofa(7.08, 2.05, 90, 1.7, { zone: 6, who: "p", dur: [10, 18] }, M0.fabric); F.counter(9.15, .4, 0, 1.3, { zone: 6, who: "p" }); F.lockers(7.55, .35, 0, 2, { zone: 6, who: "p" });
         spot({ zone: 3, x: 3.0, z: 4.6, face: 90, kind: "wait", who: "v", dur: [5, 9] }); spot({ zone: 1, x: 4.2, z: 6.9, face: 180, kind: "wait", who: "v", dur: [4, 7] });
         // parvis
-        F.bench(.4, 10.4, 0, 1.8); F.planter(-2.2, 9.0, 1.2, 1.2); F.planter(6.2, 10.8, 1.4, .9); F.planter(-2.2, 11.4, 1.2, .8); for (let i = 0; i < 4; i++) F.bollard(1.6 + i * 1.1, 9.2); F.tree(11.9, -.5, .8); F.plant(11.9, 4.2, .9);
+        F.bench(.4, 10.4, 0, 1.8); F.planter(-2.2, 9.0, 1.2, 1.2); F.planter(-2.2, 11.4, 1.2, .8); for (let i = 0; i < 4; i++) F.bollard(1.6 + i * 1.1, 9.2); F.tree(11.9, -.5, .8); F.plant(11.9, 4.2, .9);
+        // façade : store banne bordeaux, carotte « TABAC », terrasse
+        F.awning(2.6, 8.6, 8.12, 1.3, 2.85, (c, W, H) => { c.fillStyle = "#5e1b22"; c.fillRect(0, 0, W, H); T_(c, "CAFÉ – TABAC", W / 2, H * .72, H * .6, "#efe3cc", 700); T_(c, "Point Eskale", W * .88, H * .68, H * .42, "#7fe0d6", 700); T_(c, "Brasserie", W * .12, H * .68, H * .42, "#e2d2b4", 500); });
+        F.sign(10.45, 2.0, 4.6, 0, .42, .75, (c, W, H) => { c.fillStyle = "#c8202b"; c.beginPath(); c.moveTo(W / 2, 0); c.lineTo(W, H * .5); c.lineTo(W / 2, H); c.lineTo(0, H * .5); c.closePath(); c.fill(); c.save(); c.translate(W / 2, H / 2); c.rotate(-Math.PI / 2); T_(c, "TABAC", 0, W * .15, W * .38, "#fff", 800); c.restore(); }, { alpha: true, both: true, ppm: 300 });
+        F.bistro(6.4, 9.75, 0, { zone: 7, who: "v" }); F.bistro(8.3, 9.6, 0, { zone: 7, who: "v" });
       } };
   },
-  /* ---------- HUB M : format intermédiaire (≈ 240 m²) ---------- */
+  /* ---------- HUB M : l'agence commerciale Keolis devenue Hub (≈ 240 m²) ---------- */
   M: () => {
     const floor = [[0, 0], [20, 0], [20, 9], ...arc(17, 9, 3, 0, 90, 8), [3, 12], ...arc(3, 9, 3, 90, 180, 8), [0, 0]];
-    return { bounds: [-4, -3, 27, 17], floor, site: [[-3.4, -1.4], [25.6, -1.4], [25.6, 12.6], [22.5, 15.6], [-3.4, 15.6]],
+    return { theme: { floor: "stone", wall: 0xf6f6f4, accent: 0x14294b }, bounds: [-4, -3, 27, 17], floor, site: [[-3.4, -1.4], [25.6, -1.4], [25.6, 12.6], [22.5, 15.6], [-3.4, 15.6]],
       walls: [ { type: "solid", pts: [[0, 0], [20, 0]] }, { type: "solid", pts: [[0, 0], [0, 1]] }, { type: "glass", pts: [[0, 1], [0, 9], ...arc(3, 9, 3, 180, 90, 8).slice(1), [8.6, 12]] },
         { type: "glass", pts: [[10.4, 12], [17, 12], ...arc(17, 9, 3, 90, 0, 8).slice(1)] }, { type: "solid", pts: [[20, 9], [20, 3.4]] }, { type: "solid", pts: [[20, 2.0], [20, 0]] },
         { type: "glass", pts: [[5.6, 0], [5.6, 3.6]] }, { type: "solid", pts: [[5.6, 3.6], [5.6, 5.2], [5.0, 5.2]] }, { type: "solid", pts: [[3.8, 5.2], [0, 5.2]] },
         { type: "solid", pts: [[17.4, 0], [17.4, 4.4]], accent: true }, { type: "solid", pts: [[17.4, 5.7], [17.4, 6], [20, 6]], accent: true } ], staff: [[17.4, 4.4, 17.4, 5.7], [20, 2.0, 20, 3.4]],
       zones: [ { n: 1, name: "Entrée", cat: "v", rect: [8.6, 10.8, 10.4, 12.8], fn: "Portes vitrées sur le parvis ; accès libre." },
-        { n: 2, name: "Accueil", cat: "v", rect: [6.7, 4.8, 9.7, 7.9], fn: "Comptoir arrondi tenu par l'agent d'escale : information, assistance, correspondances menacées." },
-        { n: 3, name: "Salon d'attente", cat: "v", rect: [.4, 5.5, 8.2, 11.4], label: [5.6, 9.4], fn: "Fauteuils, écran des départs et mur végétal pour attendre au calme." },
+        { n: 2, name: "Guichet Keolis", cat: "v", rect: [6.7, 4.8, 9.7, 7.9], label: [9.6, 7.6], fn: "Le guichet de l'agence, tenu par l'agent d'escale : titres, information, assistance, correspondances menacées." },
+        { n: 3, name: "Salle d'attente", cat: "v", rect: [.4, 5.5, 8.2, 11.4], label: [5.6, 9.4], fn: "Rangées de sièges face à l'écran des départs, distributeur de titres et fiches horaires." },
         { n: 4, name: "Espace de travail", cat: "v", rect: [11.7, .7, 17.2, 9.4], label: [14.3, 6.2], fn: "Postes individuels et grande table partagée pour travailler pendant une correspondance." },
         { n: 5, name: "Casiers et services", cat: "v", rect: [9.0, .1, 11.6, 1.6], fn: "Consigne, colis, distributeur de boissons." },
         { n: 6, name: "Salle calme", cat: "v", rect: [.1, .1, 5.5, 5.1], fn: "Pièce vitrée pour attendre ou travailler au calme, avec écran." },
@@ -439,15 +521,22 @@ const LAYOUTS = {
         { n: 8, name: "Parking vélos", cat: "v", rect: [20.8, 6.8, 24.8, 11.6], fn: "Abri couvert avec arceaux et recharge pour vélos électriques." } ],
       spawn: { v: [[9.5, 15.0, 10, .6], [-2.8, 8, 0, 4], [24.8, 13.8, 1, 1]], p: [[24.6, 2.7, 0, 1.2]] },
       population: { v: 20, p: 5, a: 1 },
-      build: (F, spot) => {
+      build: (F, spot, M0) => {
         F.tableChairs(2.8, 2.5, 2.4, 1.0, 0, { zone: 6, who: "v", dur: [14, 22] }); F.tv(2.8, 1.3, .13, 0, 1.6, .9, null); F.plant(4.9, .6, .9); F.plant(.6, 4.5, .8);
-        F.greenWall(6.0, .12, 8.8, .12, 2.6); F.greenWall(5.72, .5, 5.72, 3.5, 2.4);
-        F.desk(8.2, 6.4, 0, 2);
+        F.sign(7.4, .55, .14, 0, 2.6, 1.7, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = "#14294b"; c.fillRect(0, 0, W, H * .16); T_(c, "Plan du réseau", W * .04, H * .11, H * .08, "#fff", 700, "left");
+          const L = [["#d04a3a", [[.08, .3], [.4, .45], [.7, .4], [.94, .62]]], ["#2f6bff", [[.1, .85], [.35, .6], [.4, .45], [.6, .25], [.9, .2]]], ["#14c38e", [[.2, .2], [.4, .45], [.55, .75], [.85, .9]]], ["#f5a524", [[.05, .55], [.4, .45], [.75, .78]]]];
+          for (const [col, pts] of L) { c.strokeStyle = col; c.lineWidth = H * .025; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo : c.moveTo).call(c, x * W, y * H)); c.stroke(); for (const [x, y] of pts) { c.fillStyle = "#fff"; c.strokeStyle = "#14294b"; c.lineWidth = 3; c.beginPath(); c.arc(x * W, y * H, H * .022, 0, 7); c.fill(); c.stroke(); } } }, { back: M0.white });
+        F.greenWall(5.72, .5, 5.72, 3.5, 2.4);
+        F.guichet(8.2, 6.25, 0, 2.6, 2);
         F.lockers(9.9, .32, 0, 2, { zone: 5, who: "v" }); F.vending(11.1, .4, 0, { zone: 5, who: "v" });
         F.cubicle(13.0, 1.2, 0, { zone: 4, who: "v" }); F.cubicle(14.6, 1.2, 0, { zone: 4, who: "v" }); F.cubicle(16.2, 1.2, 0, { zone: 4, who: "v" }); F.cubicle(13.0, 3.9, 0, { zone: 4, who: "v" }); F.cubicle(14.6, 3.9, 0, { zone: 4, who: "v" });
         F.tableChairs(14.0, 7.9, 3.0, 1.0, 0, { zone: 4, who: "v", kind: "work", dur: [14, 24] });
-        F.rug(5.0, 9.4, 3.2, 2.4); F.coffeeTable(5.0, 9.4, .42); for (const [x, z, ry] of [[3.85, 8.7, 55], [6.15, 8.7, -55], [3.85, 10.2, 125], [6.15, 10.2, -125]]) F.armchair(x, z, ry, { zone: 3 });
-        F.tv(2.4, 1.3, 5.33, 0, 1.5, .85, { zone: 3, at: [[-.4, 1.4], [.5, 1.5]] }); F.plant(.9, 6.0, 1); F.plant(7.6, 11.2, .9); F.plant(11.0, 11.2, .9); F.lamp(1.4, 9.2);
+        F.beam(3.2, 8.0, 180, 5, { zone: 3 }); F.beam(3.2, 9.6, 180, 5, { zone: 3 }); F.beam(6.4, 10.9, 90, 3, { zone: 3 });
+        F.tv(2.4, 1.3, 5.33, 0, 1.5, .85, { zone: 3, at: [[-.4, 1.4], [.5, 1.5]] }); F.plant(.9, 6.0, 1); F.tvm(7.5, 9.2, 90, { zone: 3, who: "v" }); F.rack(11.2, 11.3, -90);
+        // façade : marquise et bandeau « Keolis », totem d'agence
+        F.marquise(7.9, 11.1, 12.1, 1.4, 3.05, (c, W, H) => { c.fillStyle = "#14294b"; c.fillRect(0, 0, W, H); T_(c, "Keolis", W * .3, H * .78, H * .74, "#fff", 800); T_(c, "Agence · Point Eskale", W * .72, H * .7, H * .42, "#18c6b5", 600); });
+        F.totem(1.8, 14.0, 0, 2.6, (c, W, H) => { c.fillStyle = "#14294b"; c.fillRect(0, 0, W, H); T_(c, "Keolis", W / 2, H * .14, W * .26, "#fff", 800); c.fillStyle = "#18c6b5"; c.fillRect(W * .2, H * .18, W * .6, 4); T_(c, "Agence", W / 2, H * .27, W * .15, "#c9d6ff", 500); T_(c, "commerciale", W / 2, H * .33, W * .15, "#c9d6ff", 500);
+          [["Bus", "#d04a3a"], ["Car", "#f5a524"], ["Tram", "#2f6bff"], ["Vélo", "#14c38e"]].forEach(([s, col], i) => { c.fillStyle = col; c.fillRect(W * .18, H * (.44 + i * .12), W * .64, H * .085); T_(c, s, W / 2, H * (.5 + i * .12), W * .15, "#fff", 700); }); });
         F.sofa(16.0, 10.6, 180, 2.4, { zone: 4, who: "v" }); F.coffeeTable(16.0, 9.6, .38);
         F.tableChairs(18.7, 3.0, .9, .8, 0, { zone: 7, who: "p", dur: [10, 18] }); F.counter(18.3, .4, 0, 1.4, { zone: 7, who: "p" }); F.lockers(19.6, 1.5, -90, 3, { zone: 7, who: "p" }); F.tv(18.7, 1.4, 5.86, 180, 1.1, .62, { zone: 7, who: "p", at: [[0, 1.2]] });
         F.shelter(20.8, 6.8, 24.8, 11.6); for (let i = 0; i < 5; i++) F.bike(22.8, 7.6 + i * .85, 0, [0x2f6bff, 0x14c38e, 0x22252c, 0xd04a3a, 0xe6e6e6][i]);
@@ -455,10 +544,10 @@ const LAYOUTS = {
         spot({ zone: 1, x: 9.5, z: 10.6, face: 180, kind: "wait", who: "v", dur: [4, 7] }); spot({ zone: 8, x: 21.9, z: 9.2, face: 90, kind: "use", who: "v", dur: [5, 8] });
       } };
   },
-  /* ---------- HUB L : format complet (≈ 420 m²) ---------- */
+  /* ---------- HUB L : le nouveau bâtiment Eskale, pavillon bois et verre (≈ 420 m²) ---------- */
   L: () => {
     const floor = [[0, 0], [30, 0], [30, 11], ...arc(27, 11, 3, 0, 90, 8), [3, 14], ...arc(3, 11, 3, 90, 180, 8), [0, 0]];
-    return { bounds: [-4, -4, 37.5, 19], floor, site: [[-3.4, -3.2], [36.6, -3.2], [36.6, 14.6], [33.6, 17.6], [-3.4, 17.6]],
+    return { theme: { wallMat: "clad", rim: 0xf2efe9 }, bounds: [-4, -4, 37.5, 19], floor, site: [[-3.4, -3.2], [36.6, -3.2], [36.6, 14.6], [33.6, 17.6], [-3.4, 17.6]],
       walls: [ { type: "solid", pts: [[0, 0], [17.4, 0]] }, { type: "solid", pts: [[18.8, 0], [30, 0]] }, { type: "solid", pts: [[0, 0], [0, 1]] },
         { type: "glass", pts: [[0, 1], [0, 11], ...arc(3, 11, 3, 180, 90, 8).slice(1), [11.4, 14]] }, { type: "glass", pts: [[13.4, 14], [27, 14], ...arc(27, 11, 3, 90, 0, 8).slice(1)] }, { type: "solid", pts: [[30, 11], [30, 0]] },
         { type: "solid", pts: [[0, 6.6], [5.6, 6.6]] }, { type: "solid", pts: [[7.2, 6.6], [8, 6.6], [8, 4.2]] }, { type: "glass", pts: [[8, 4.2], [8, .3]] },
@@ -476,7 +565,7 @@ const LAYOUTS = {
         { n: 11, name: "Salon d'entrée", cat: "v", rect: [3.5, 8.0, 9.4, 12.8], fn: "Fauteuils près de l'entrée, mur végétal." } ],
       spawn: { v: [[12.4, 17.0, 14, .6], [-2.8, 10, 0, 5], [35.8, 15.8, 1, 1]], p: [[18.1, -2.6, 2, 0]] },
       population: { v: 34, p: 7, a: 2 },
-      build: (F, spot) => {
+      build: (F, spot, M0) => {
         F.counter(2.0, .4, 0, 3.2, { zone: 7, who: "v" }); F.tableChairs(2.4, 3.2, 1.4, .8, 0, { zone: 7, who: "v" }); F.tableChairs(5.6, 3.2, 1.4, .8, 0, { zone: 7, who: "v" }); F.tableChairs(2.4, 5.4, 1.4, .7, 0, { zone: 7, who: "v" }, 1);
         F.greenWall(.4, 6.78, 5.4, 6.78, 2.5); F.plant(7.4, .6, 1); F.plant(.6, 7.4, 1);
         F.lockers(9.4, .32, 0, 4, { zone: 8, who: "v" }); F.vending(11.4, .4, 0, { zone: 8, who: "v" }); F.vending(12.5, .4, 0, { zone: 8, who: "v" });
@@ -491,11 +580,16 @@ const LAYOUTS = {
         F.greenWall(3.6, 7.6, 9.4, 7.6, 2.2); F.plant(9.8, 12.9, 1); F.plant(14.4, 12.9, 1); F.plant(26.8, 12.6, 1.1); F.plant(20.2, 12.4, .9); F.lamp(4.2, 12.2);
         F.shelter(30.8, 5.2, 35.2, 12.4); for (let i = 0; i < 7; i++) F.bike(33.0, 6.0 + i * .85, 0, [0x2f6bff, 0x14c38e, 0x22252c, 0xd04a3a, 0xe6e6e6, 0x2f6bff, 0x22252c][i]);
         F.planter(-2.0, 15.2, 2.6, 1.0); F.planter(20.5, 16.2, 3, .9); F.planter(29.2, 16.2, 2.2, .9); F.bench(5.8, 16.2, 0, 2.2); F.bench(25.8, 16.2, 0, 2.2); for (let i = 0; i < 6; i++) F.bollard(9.8 + i * 1.2, 15.4); F.tree(-2.2, 2.4, 1); F.tree(35.4, 2.4, .9); F.tree(35.6, -2.4, .8);
+        // architecture : auvent en chêne sur le parvis, poteaux bois et brise-soleil le long de la façade, totem Eskale
+        F.pergola(9.0, 14.5, 16.0, 17.3, 3.5); F.sign(12.5, 3.62, 17.43, 0, 6.2, .3, (c, W, H) => { c.fillStyle = "#14294b"; c.fillRect(0, 0, W, H); T_(c, "eskale", W * .42, H * .76, H * .72, "#fff", 800); c.fillStyle = "#18c6b5"; c.beginPath(); c.arc(W * .42 + H * 1.55, H * .66, H * .12, 0, 7); c.fill(); T_(c, "Keolis Mobility Hub", W * .78, H * .7, H * .42, "#c9d6ff", 600); });
+        for (const x of [3.5, 6.0, 8.0, 17.0, 19.5, 22.0, 24.5, 27.0]) { F.cyl(.11, 3.3, M0.oak, x, 0, 14.6); F.nav.markDisc(x, 14.6, .3); } F.box(24.4, .1, .55, M0.oak, 15.0, 3.3, 14.55); for (let x = 3; x < 27.1; x += .6) F.box(.06, .5, .45, M0.oak, x, 2.85, 14.55);
+        F.totem(18.0, 16.4, 0, 3.0, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); T_(c, "eskale", W / 2, H * .12, W * .27, "#14294b", 800); c.fillStyle = "#18c6b5"; c.beginPath(); c.arc(W * .86, H * .105, W * .04, 0, 7); c.fill(); T_(c, "by Keolis", W / 2, H * .17, W * .11, "#4a5670", 500);
+          [["Train", "#14294b"], ["Tram", "#2f6bff"], ["Bus", "#d04a3a"], ["Car", "#f5a524"], ["Vélo", "#14c38e"]].forEach(([s, col], i) => { c.fillStyle = col; c.fillRect(W * .18, H * (.26 + i * .13), W * .64, H * .09); T_(c, s, W / 2, H * (.325 + i * .13), W * .14, "#fff", 700); }); }, M0.oak);
         spot({ zone: 1, x: 12.4, z: 12.4, face: 180, kind: "wait", who: "v", dur: [4, 7] }); spot({ zone: 10, x: 32.0, z: 9.0, face: 90, kind: "use", who: "v", dur: [5, 8] });
         spot({ zone: 3, x: 19.9, z: 11.8, face: 200, kind: "talk", who: "v", dur: [8, 12] }); spot({ zone: 3, x: 19.9, z: 12.6, face: 20, kind: "talk", who: "v", dur: [8, 12] }); spot({ zone: 6, x: 27.6, z: 9.8, face: 90, kind: "wait", who: "a", dur: [10, 16] });
       } };
   }
 };
-export const HUB_INFO = { S: { title: "HUB S · Hub relais", sub: "Petite gare, parking relais, terminus", desc: "Accueil en visio, salon d'attente, écran temps réel, casiers et un espace réservé aux conducteurs avec sa porte de service." },
-  M: { title: "HUB M · Hub gare", sub: "Gare moyenne, gare routière", desc: "Accueil, salon, salle calme, espace de travail, casiers, parking vélos couvert et espace conducteurs." },
-  L: { title: "HUB L · Hub pôle", sub: "Grand pôle d'échanges", desc: "Café, deux salons, espace de travail, cabines, mur d'écrans multimodaux, parking vélos et espace conducteurs avec accès de service." } };
+export const HUB_INFO = { S: { title: "HUB S · Le café-relais", sub: "Café-tabac du village, face à l'arrêt de car", desc: "Un commerce partenaire accueille le Point Eskale : comptoir du café avec borne visio, salle et terrasse, écran temps réel, casiers et une arrière-salle réservée aux conducteurs." },
+  M: { title: "HUB M · L'agence Keolis", sub: "Agence commerciale près de la gare routière", desc: "L'agence Keolis devient Hub : guichet tenu par l'agent d'escale, salle d'attente, salle calme, espace de travail, casiers, parking vélos et espace conducteurs." },
+  L: { title: "HUB L · Le nouveau Hub", sub: "Bâtiment neuf au cœur du pôle d'échanges", desc: "Pavillon neuf en bois et verre : café, deux salons, espace de travail, cabines, mur d'écrans multimodaux, parking vélos et espace conducteurs avec accès de service." } };

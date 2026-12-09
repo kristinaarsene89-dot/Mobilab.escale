@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday : une page que le jury manipule, pas un rapport
-   IDEA l'annonce de location qu'on visite : une maquette en coupe qu'on fait tourner, puis son propre trajet testé
+   IDEA l'annonce de location qu'on visite : une maquette en coupe qu'on fait tourner
    PICTURE la maquette 3D du Hub, en grand, orientable, avec ses voyageurs et son personnel qui bougent
    COLOUR fond pierre chaude #f2f0ec (maquette), bleu Escale #1f4fff, bleu nuit #0b1b4d, menthe #14c38e garanti, corail #e5484d incident, ambre #f5a524 risque
    TYPE Plus Jakarta Sans 800 titres, 400-600 texte
@@ -73,41 +73,6 @@ nav.top a:hover{color:var(--blue)}
 .kp b{display:block;font-size:17px;color:var(--navy)}.kp span{font-size:12px;color:var(--mute)}
 .loading[hidden]{display:none}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:600}
-/* simulateur */
-.sgrid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:980px){.sgrid{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}}
-form.trip{background:var(--stone);border-radius:22px;padding:18px;display:grid;gap:12px;align-content:start}
-label.f{display:grid;gap:4px;font-weight:700;font-size:14px}
-select,input[type=time]{min-height:46px;border:1.5px solid #cfd6e4;border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink);font-size:16px;width:100%}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{border:1.5px solid #cfd6e4;background:#fff;border-radius:999px;padding:7px 12px;font-weight:600;font-size:14px;cursor:pointer;min-height:40px;color:var(--ink)}
-.chips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
-.swap{justify-self:start;border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer;padding:4px 0}
-.res{display:grid;gap:14px}
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px}
-.sum div{border-radius:16px;padding:12px 14px;background:var(--ice)}
-.sum div.good{background:var(--mintbg)}
-.sum b{display:block;font-size:clamp(24px,2.6vw,32px);line-height:1.1;color:var(--navy);font-variant-numeric:tabular-nums}
-.sum div.good b{color:var(--mint)}
-.sum span{font-size:13.5px;color:var(--mute)}
-.route{overflow-x:auto}
-.route svg{display:block;min-width:560px;width:100%;height:auto}
-.legs{list-style:none;margin:0;padding:0;border-left:3px solid var(--rule);margin-left:8px}
-.legs li{position:relative;padding:8px 0 12px 22px}
-.legs li::before{content:"";position:absolute;left:-10px;top:13px;width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--c,var(--blue))}
-.legs .t{font-weight:800;font-variant-numeric:tabular-nums}
-.tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:1px}
-.tag.ok{background:var(--mintbg);color:var(--mint)}.tag.ko{background:var(--coralbg);color:var(--coral)}.tag.warn{background:var(--amberbg);color:var(--amber)}.tag.info{background:var(--ice);color:var(--blue)}
-.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media(max-width:640px){.cmp{grid-template-columns:minmax(0,1fr)}}
-.cmp>div{border-radius:16px;padding:14px;border:1.5px solid var(--rule)}
-.cmp>div.with{border-color:var(--mint)}
-.cmp h3{font-size:16px;margin-bottom:6px}
-.box3{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:640px){.box3{grid-template-columns:minmax(0,1fr)}}
-.box3>div{border-radius:16px;padding:14px;background:var(--stone)}
-.box3 ul{margin:6px 0 0;padding-left:18px}.box3 li{margin:4px 0;font-size:15px}
-.disc{font-size:13px;color:var(--mute)}
 .how{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))}
 .how div{border-radius:18px;padding:16px;background:var(--ice)}
 .how b{display:block;font-size:17px;color:var(--navy);margin-bottom:4px}
@@ -118,16 +83,16 @@ footer b{color:#fff}
 
 <nav class="top" aria-label="Sections"><div class="wrap band" style="padding-block:8px">
   <span class="brand"><svg width="22" height="28" viewBox="-4 -4 72 92" aria-hidden="true"><rect x="27" y="0" width="10" height="8" rx="3" fill="#1f4fff"/><path d="M32 6C16.5 6 5 17.8 5 33c0 20.5 27 47 27 47s27-26.5 27-47C59 17.8 47.5 6 32 6z" fill="#1f4fff"/><circle cx="32" cy="33" r="16" fill="#fff"/><path d="M24.5 33.5l5.2 5.2 10-11" stroke="#14c38e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>escale <small>MobiLab × Keolis</small></span>
-  <a href="#visite">Visiter un Hub</a><a href="#trajet">Tester mon trajet</a><a href="#comment">Comment ça marche</a>
+  <a href="#visite">Visiter un Hub</a><a href="#comment">Comment ça marche</a>
 </div></nav>
 
 <header class="band hero"><div class="wrap">
   <div>
     <h1>Votre correspondance, garantie.</h1>
     <p class="lede">Escale est un réseau de hubs dans les pôles d'échanges et aux arrêts. Quand un train a du retard, Escale fait attendre votre bus si l'écart est de 3 minutes ou moins ; sinon le Hub vous accueille au chaud et vous informe en temps réel. Et pour le personnel, chaque hub est aussi un lieu de pause, de relève et de renfort.</p>
-    <div class="cta"><a class="btn" href="#visite">Visiter le Hub en 3D</a><a class="btn ghost" href="#trajet">Tester mon trajet</a></div>
+    <div class="cta"><a class="btn" href="#visite">Visiter le Hub en 3D</a></div>
   </div>
-  <div class="facts"><div><b>3 tailles</b><span>HUB L (pôle), HUB M (gare), HUB S (relais) : du grand pôle à la petite gare</span></div><div><b>Nice, 2027</b><span>premier territoire, puis Paris en 2028</span></div><div><b>98 hubs</b><span>dans 12 réseaux en 2031</span></div><div><b>975 t</b><span>de CO₂ évitées par an</span></div></div>
+  <div class="facts"><div><b>3 tailles</b><span>HUB S (café partenaire), HUB M (agence Keolis), HUB L (nouveau bâtiment)</span></div><div><b>Nice, 2027</b><span>premier territoire, puis Paris en 2028</span></div><div><b>98 hubs</b><span>dans 12 réseaux en 2031</span></div><div><b>975 t</b><span>de CO₂ évitées par an</span></div></div>
 </div></header>
 
 <section class="band visit" id="visite"><div class="wrap">
@@ -135,23 +100,6 @@ footer b{color:#fff}
   <p class="mute" style="margin-bottom:16px">Une maquette 3D en temps réel : choisissez HUB S, M ou L, faites tourner le bâtiment, zoomez dans chaque espace. Les voyageurs (halo bleu) et les conducteurs (halo vert) entrent, s'assoient, consultent les départs, discutent avec l'agent d'escale (halo orange). Cliquez une personne pour voir d'où elle vient, où elle va, et la suivre.</p>
   <div class="stage3d"><iframe src="hub.html" title="Hubs Escale en 3D" loading="lazy" allow="fullscreen"></iframe></div>
   <p class="mute" style="margin-top:10px;font-size:14px">Glisser : tourner · Clic droit : déplacer · Molette : zoomer. <a href="hub.html" target="_blank" rel="noopener">Ouvrir en plein écran</a>. Les volumes sont reconstruits en 3D d'après des visuels de référence 2D.</p>
-</div></section>
-
-<section class="band" id="trajet"><div class="wrap">
-  <h2 style="margin-bottom:6px">Testez votre trajet habituel</h2>
-  <p class="mute" style="margin-bottom:16px">Choisissez votre trajet, l'heure et la situation du jour. Escale calcule votre parcours, repère les correspondances menacées et vous dit ce qu'il fait pour vous, avec ses suggestions.</p>
-  <div class="sgrid">
-    <form class="trip" id="trip">
-      <label class="f" for="from">Je pars de<select id="from"></select></label>
-      <button type="button" class="swap" id="swap">⇅ Inverser</button>
-      <label class="f" for="to">Je vais à<select id="to"></select></label>
-      <label class="f" for="time">Heure de départ<input type="time" id="time" value="17:30" step="300"></label>
-      <div><b style="font-size:14px">Jour</b><div class="chips" id="day"><button type="button" data-v="sem" aria-pressed="true">Semaine</button><button type="button" data-v="sam">Samedi</button><button type="button" data-v="dim">Dimanche</button></div></div>
-      <div><b style="font-size:14px">Situation du jour</b><div class="chips" id="sit"><button type="button" data-v="normal">Normale</button><button type="button" data-v="ter" aria-pressed="true">TER en retard</button><button type="button" data-v="pluie">Pluie, trafic dense</button><button type="button" data-v="match">Soir de match</button><button type="button" data-v="greve">Grève partielle</button></div></div>
-      <p class="disc">Simulation : réseau simplifié de la Côte d'Azur et horaires fictifs, pour montrer le fonctionnement d'Escale.</p>
-    </form>
-    <div class="res" id="res" aria-live="polite"></div>
-  </div>
 </div></section>
 
 <section class="band" id="comment" style="background:var(--stone)"><div class="wrap">
@@ -169,90 +117,5 @@ footer b{color:#fff}
   <p style="font-size:14px">Projet d'équipe, il ne s'agit pas d'une communication officielle de Keolis. Maquettes et simulation à visée de démonstration.</p>
 </div></footer>
 
-<script type="module">
-const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-/* =================== SIMULATEUR DE TRAJET (données fictives) =================== */
-const STOPS = { cannes: "Cannes", antibes: "Antibes", cagnes: "Cagnes-sur-Mer", staug: "Nice Saint-Augustin", nville: "Nice-Ville", aero: "Aéroport Nice Côte d'Azur", magnan: "Magnan (Promenade)", jmed: "Jean Médecin", port: "Port Lympia", stade: "Allianz Riviera (stade)", carros: "Carros", vence: "Vence", contes: "Contes" };
-const HUB = { staug: ["Hub pôle", "Hub pôle Nice Saint-Augustin"], nville: ["Hub pôle", "Hub pôle Nice-Ville"], carros: ["Hub relais", "Hub relais de Carros"], vence: ["Hub gare", "Hub gare de Vence"], contes: ["Hub relais", "Hub relais de Contes"], cagnes: ["Hub gare", "Hub gare de Cagnes"], antibes: ["Hub gare", "Hub gare d'Antibes"] };
-// lignes : [id, nom, mode, couleur, [arrêts], [durées entre arrêts], fréquence pointe/creuse/soir (min), décalage du premier départ]
-const LINES = [["TER", "TER Cannes – Nice", "train", "#0b1b4d", ["cannes", "antibes", "cagnes", "staug", "nville"], [11, 9, 7, 6], [15, 30, 60], 2],
-  ["T2", "Tram L2", "tram", "#1f4fff", ["aero", "staug", "magnan", "port"], [4, 9, 12], [6, 10, 15], 1],
-  ["T1", "Tram L1", "tram", "#6ea8ff", ["nville", "jmed", "port"], [4, 6], [5, 8, 12], 3],
-  ["B20", "Bus 20", "bus", "#14c38e", ["staug", "magnan", "jmed"], [14, 8], [12, 20, 30], 4],
-  ["B9", "Bus 9", "bus", "#2bd9a0", ["staug", "stade"], [10], [10, 15, 20], 6],
-  ["C59", "Car 59", "car", "#f5a524", ["staug", "carros"], [32], [30, 30, 60], 8],
-  ["C400", "Car 400", "car", "#ff7b6b", ["cagnes", "vence"], [22], [30, 45, 60], 12],
-  ["C303", "Car 303", "car", "#b18cf0", ["nville", "contes"], [34], [30, 60, 90], 15]];
-const WALK = [["nville", "jmed", 9]];
-const hhmm = (m) => { m = Math.round(m); const h = Math.floor(m / 60) % 24, mm = ((m % 60) + 60) % 60; return `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`; };
-function headway(L, t, day, sit) { const h = t / 60; let hw = (h >= 7 && h < 9.5) || (h >= 16.5 && h < 19.5) ? L[6][0] : h >= 21 || h < 6 ? L[6][2] : L[6][1]; if (day === "sam") hw *= 1.25; if (day === "dim") hw *= 1.6; if (sit === "greve" && (L[2] === "train" || L[2] === "car")) hw *= 2; return Math.round(hw); }
-function nextDep(L, stopIdx, t, day, sit) { const off = L[7] + L[5].slice(0, stopIdx).reduce((a, b) => a + b, 0); const hw = headway(L, t, day, sit); const k = Math.ceil((t - off - 5 * 60) / hw); let d = 5 * 60 + off + k * hw; if (d < t) d += hw; return { d, hw, last: t > 23 * 60 }; }
-function delayOf(L, sit, t) { const h = t / 60; if (sit === "ter" && L[2] === "train") return 9; if (sit === "pluie") return L[2] === "tram" ? 2 : L[2] === "train" ? 3 : 6; if (sit === "match" && h >= 18 && h <= 23 && (L[0] === "T2" || L[0] === "B9")) return 5; if (sit === "greve" && L[2] === "train") return 4; return 0; }
-// plus court chemin (temps moyen) sur les états (arrêt, ligne)
-function route(a, b) { const adj = {}; const push = (u, v, w, line) => (adj[u] = adj[u] || []).push({ v, w, line });
-  LINES.forEach((L) => { for (let i = 0; i < L[4].length - 1; i++) { push(L[4][i], L[4][i + 1], L[5][i], L[0]); push(L[4][i + 1], L[4][i], L[5][i], L[0]); } }); WALK.forEach(([u, v, w]) => { push(u, v, w, "WALK"); push(v, u, w, "WALK"); });
-  const dist = { [a + "|"]: 0 }, prev = {}, Q = [[0, a, ""]];
-  while (Q.length) { Q.sort((x, y) => x[0] - y[0]); const [d, u, ln] = Q.shift(); if (u === b) { const path = []; let key = u + "|" + ln; while (prev[key]) { path.unshift(prev[key].e); key = prev[key].k; } return path; }
-    for (const e of adj[u] || []) { const L = LINES.find((x) => x[0] === e.line); const pen = e.line === ln ? 0 : (L ? L[6][1] / 2 : 0) + (ln ? 4 : 0); const nd = d + e.w + pen, key = e.v + "|" + e.line;
-      if (nd < (dist[key] ?? 1e9)) { dist[key] = nd; prev[key] = { k: u + "|" + ln, e: { from: u, to: e.v, line: e.line, w: e.w } }; Q.push([nd, e.v, e.line]); } } } return null; }
-function legsOf(path) { const legs = []; for (const s of path) { const l = legs[legs.length - 1]; if (l && l.line === s.line) { l.to = s.to; l.w += s.w; l.stops.push(s.to); } else legs.push({ line: s.line, from: s.from, to: s.to, w: s.w, stops: [s.from, s.to] }); } return legs; }
-function simulate(from, to, t0, day, sit, withEscale) { const p = route(from, to); if (!p) return null; const legs = legsOf(p); let t = t0, wait = 0; const out = [], actions = [];
-  legs.forEach((lg, i) => { const L = LINES.find((x) => x[0] === lg.line);
-    if (!L) { out.push({ ...lg, dep: t, arr: t + lg.w, planArr: (i > 0 ? out[i - 1].planArr : t) + lg.w, name: "À pied", mode: "walk", col: "#9aa3b2" }); t += lg.w; return; }
-    const idx = L[4].indexOf(lg.from), dir = L[4].indexOf(lg.to) > idx ? 1 : -1; const tr = i > 0 ? 3 : 0;
-    const plannedArr = i > 0 ? out[i - 1].planArr : t; const plan = nextDep(L, dir > 0 ? idx : L[4].length - 1 - idx, plannedArr + tr, day, sit);
-    const ready = t + tr; let dep = plan.d, status = "ok", note = "";
-    if (i > 0 && ready > plan.d) { const missed = ready - plan.d; const nxt = nextDep(L, dir > 0 ? idx : L[4].length - 1 - idx, ready, day, sit);
-      if (!withEscale) { dep = nxt.d; status = "ko"; note = `Correspondance ratée de ${Math.round(missed)} min : prochain départ ${hhmm(nxt.d)}`; }
-      else if (missed <= 3) { dep = ready; status = "ok"; note = `Retenue de ${Math.round(missed)} min validée par le régulateur : correspondance tenue`; actions.push(`${L[1]} retenu ${Math.round(missed)} min à ${STOPS[lg.from]}`); }
-      else { dep = nxt.d; status = "warn"; note = `Écart de ${Math.round(missed)} min, trop long pour retenir le ${L[1]} : alerte envoyée, prochain départ ${hhmm(nxt.d)}, attente ${HUB[lg.from] ? "au " + HUB[lg.from][1] : "à l'abri"}`; actions.push(`Alerte envoyée et attente orientée vers ${HUB[lg.from] ? HUB[lg.from][1] : "l'abri"}`); } }
-    const delay = delayOf(L, sit, dep), dur = lg.w;
-    wait += dep - t; const arr = dep + dur + delay; const planArr = plan.d + lg.w;
-    out.push({ ...lg, dep, arr, planArr, name: L[1], mode: L[2], col: L[3], status, note, delay, hw: plan.hw }); t = arr; });
-  return { legs: out, total: t - t0, wait, arrive: t, transfers: out.filter((l) => l.mode !== "walk").length - 1, actions }; }
-function events(from, to, t, day, sit, legs) { const ev = [], h = t / 60; const inv = new Set(legs.flatMap((l) => l.stops));
-  if (sit === "ter") ev.push(["ko", "Incident", "Signalisation en panne entre Antibes et Cagnes : TER +9 min."]);
-  if (sit === "pluie") ev.push(["warn", "Météo", "Fortes pluies : bus et cars ralentis de 5 à 6 min, tram de 2 min."]);
-  if (sit === "greve") ev.push(["ko", "Mouvement social", "Un TER et un car sur deux circulent."]);
-  if (sit === "match" || (day === "sam" && h >= 17)) ev.push(["warn", "Événement", "Match à l'Allianz Riviera à 21:00 : tram L2 et bus 9 très chargés de 18:30 à 20:30."]);
-  if (day === "dim") ev.push(["info", "Travaux", "Tram L1 : intervalle allongé le dimanche matin jusqu'à 9:00."]);
-  if (inv.has("nville") || inv.has("jmed")) ev.push(["info", "Animation", "Marché de Noël place Masséna jusqu'à 21:00 : affluence en centre-ville."]);
-  if (h >= 21) ev.push(["info", "Soirée", "Derniers départs espacés : le dernier car n'est jamais retenu, mais le Hub reste ouvert jusqu'au dernier départ."]);
-  return ev; }
-function suggestions(from, to, t0, day, sit, R) { const s = []; const hubs = [...new Set(R.legs.flatMap((l) => [l.from, l.to]).filter((x) => HUB[x]))];
-  let best = null; for (const d of [-20, -15, -10, -5, 5, 10, 15]) { const r = simulate(from, to, t0 + d, day, sit, true); if (r && (!best || r.arrive - (t0 + d) < best.r.total) && r.total < R.total - 4) best = { d, r }; }
-  if (best) s.push(`Partez à ${hhmm(t0 + best.d)} plutôt qu'à ${hhmm(t0)} : ${best.r.total} min de trajet au lieu de ${R.total}, avec moins d'attente.`);
-  if (sit === "match" && R.legs.some((l) => l.line === "T2")) s.push("Soir de match : prenez le bus 20 plutôt que le tram L2 entre 18:30 et 20:30, il est moins chargé.");
-  if (sit === "pluie") s.push("Pluie : attendez dans le Hub de votre correspondance ; l'écran vous indique quand rejoindre le quai.");
-  if (sit === "greve" && R.legs.some((l) => l.mode === "train")) s.push("Grève : le tram L2 depuis l'aéroport double le TER entre Saint-Augustin et le centre.");
-  hubs.forEach((h) => { const k = HUB[h]; if (k[0] === "Hub pôle") s.push(`${k[1]} : café ouvert jusqu'à 21:00, casiers libres, poste de travail réservable 8 €/h.`); else if (k[0] === "Hub gare") s.push(`${k[1]} : salle chauffée, casiers et écran des départs ; un agent sur place de 5 h à 23 h.`); else s.push(`${k[1]} : salle chauffée, écran temps réel et appel visio vers un agent, même après 21:00.`); });
-  s.push("Activez l'alerte personnelle dans l'application du réseau : vous serez prévenu dès qu'une correspondance est menacée.");
-  return s.slice(0, 5); }
-const opts = Object.entries(STOPS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join(""); $("#from").innerHTML = opts; $("#to").innerHTML = opts; $("#from").value = "cannes"; $("#to").value = "carros";
-let day = "sem", sit = "ter";
-const chip = (id, set) => $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; set(b.dataset.v); $$(id + " button").forEach((x) => x.setAttribute("aria-pressed", x === b)); run(); });
-chip("#day", (v) => day = v); chip("#sit", (v) => sit = v);
-["#from", "#to", "#time"].forEach((id) => $(id).addEventListener("input", run)); $("#trip").addEventListener("submit", (e) => { e.preventDefault(); run(); });
-$("#swap").onclick = () => { const a = $("#from").value; $("#from").value = $("#to").value; $("#to").value = a; run(); };
-const MODE = { train: "Train", tram: "Tram", bus: "Bus", car: "Car", walk: "À pied" };
-function legList(R) { return `<ul class="legs">${R.legs.map((l) => `<li style="--c:${l.col}"><span class="t">${hhmm(l.dep)} → ${hhmm(l.arr)}</span> · <b>${esc(l.name)}</b> <span class="mute">${esc(STOPS[l.from])} → ${esc(STOPS[l.to])}</span>${l.delay ? ` <span class="tag ko">+${l.delay} min</span>` : ""}${l.note ? `<br><span class="tag ${l.status}" style="margin:4px 0 0">${l.status === "ok" ? "Garanti" : l.status === "ko" ? "Raté" : "Escale agit"}</span> <span style="font-size:14px">${esc(l.note)}</span>` : ""}</li>`).join("")}<li style="--c:var(--navy)"><span class="t">${hhmm(R.arrive)}</span> · Arrivée à <b>${esc(STOPS[R.legs[R.legs.length - 1].to])}</b></li></ul>`; }
-function diagram(R) { const L = R.legs, W = 760, x0 = 30, x1 = W - 30, tot = L.reduce((a, l) => a + l.w, 0); let x = x0, g = ""; const pts = [];
-  L.forEach((l) => { const w = (x1 - x0) * l.w / tot; g += `<line x1="${x}" y1="50" x2="${x + w}" y2="50" stroke="${l.col}" stroke-width="10" stroke-linecap="round"/><text x="${x + w / 2}" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#0e1630">${esc(l.name)}</text>`; pts.push([x, l.from]); x += w; }); pts.push([x1, L[L.length - 1].to]);
-  pts.forEach(([px, s], i) => { const hb = HUB[s]; g += `<circle cx="${px}" cy="50" r="${hb ? 11 : 8}" fill="${hb ? "#1f4fff" : "#fff"}" stroke="#0b1b4d" stroke-width="3"/><text x="${px}" y="${i % 2 ? 86 : 80}" text-anchor="${i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle"}" font-size="13" fill="#0e1630">${esc(STOPS[s])}${hb ? ` · ${hb[0]}` : ""}</text>`; });
-  return `<svg viewBox="0 0 ${W} 100" role="img" aria-label="Schéma du trajet">${g}</svg>`; }
-function run() { const from = $("#from").value, to = $("#to").value, [hh, mm] = ($("#time").value || "17:30").split(":").map(Number), t0 = hh * 60 + mm;
-  if (from === to) { $("#res").innerHTML = `<div class="sum"><div><b>Même arrêt</b><span>Choisissez une destination différente.</span></div></div>`; return; }
-  const A = simulate(from, to, t0, day, sit, true), B = simulate(from, to, t0, day, sit, false); if (!A) { $("#res").innerHTML = "<p>Pas d'itinéraire trouvé.</p>"; return; }
-  const gain = B.total - A.total, ev = events(from, to, t0, day, sit, A.legs), sg = suggestions(from, to, t0, day, sit, A);
-  $("#res").innerHTML = `<div class="sum"><div class="good"><b>${A.total} min</b><span>avec Escale, arrivée ${hhmm(A.arrive)}</span></div><div><b>${B.total} min</b><span>sans Escale, arrivée ${hhmm(B.arrive)}</span></div><div class="${gain > 0 ? "good" : ""}"><b>${gain > 0 ? "−" + gain : "0"} min</b><span>${gain > 0 ? "gagnées grâce à Escale" : "pas de correspondance menacée"}</span></div><div><b>${A.transfers}</b><span>correspondance${A.transfers > 1 ? "s" : ""}</span></div></div>
-   <div class="route">${diagram(A)}</div>
-   <div class="cmp"><div class="with"><h3>Avec Escale</h3>${legList(A)}</div><div><h3>Sans Escale</h3>${legList(B)}</div></div>
-   <div class="box3"><div><h3 style="font-size:16px">Incidents et événements</h3><ul>${ev.map((e) => `<li><span class="tag ${e[0]}" style="margin:0 6px 0 0">${esc(e[1])}</span>${esc(e[2])}</li>`).join("") || "<li>Aucun incident signalé sur votre trajet.</li>"}</ul></div>
-   <div><h3 style="font-size:16px">Suggestions Escale</h3><ul>${sg.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
-   ${A.actions.length ? `<p class="disc"><b>Ce qu'Escale a fait pour vous :</b> ${esc(A.actions.join(" · "))}.</p>` : ""}`; }
-run();
-</script>
 
 </body></html>
