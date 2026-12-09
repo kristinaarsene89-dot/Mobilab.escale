@@ -35,7 +35,7 @@ function makeMats() {
   return { wood: mat(0xffffff, { map: wood, roughness: .55 }), woodTex: wood, pave: mat(0xffffff, { map: pave, roughness: .95 }), paveTex: pave, green: mat(0xffffff, { map: green, roughness: 1 }), greenTex: green, tiles: mat(0xffffff, { map: tiles, roughness: .9 }), tilesTex: tiles,
     board: new THREE.MeshBasicMaterial({ map: board, toneMapped: false }), glass, stone: mat(0xffffff, { map: stone, roughness: .45 }), clad: mat(0xffffff, { map: clad, roughness: .7 }),
     darkwood: mat(0x4a2e1f, { roughness: .5 }), zinc: mat(0xb8bcc0, { roughness: .25, metalness: .85 }), marble: mat(0xf2efe8, { roughness: .2 }), rattan: mat(0xb8874c, { roughness: .8 }), burgundy: mat(0x5e1b22, { roughness: .85 }),
-    navy: mat(0x14294b, { roughness: .5 }), redTabac: mat(0xc8202b, { roughness: .5 }),
+    navy: mat(0x14294b, { roughness: .5 }), tealB: mat(0x22a99c, { roughness: .55 }), redTabac: mat(0xc8202b, { roughness: .5 }),
     wall: mat(0xf3f2ee, { roughness: .92 }), rim: mat(0xfbfbf9, { roughness: .8 }), base: mat(0xbdbab3, { roughness: 1 }), sage: mat(0x7f9f93, { roughness: .9 }), sageL: mat(0xa9c1b7, { roughness: .9 }), teal: mat(0x5d8a84, { roughness: .7 }),
     frame: mat(0x1d2126, { roughness: .4, metalness: .6 }), fabric: mat(0x6f978c, { roughness: 1 }), fabric2: mat(0x8fb0a5, { roughness: 1 }), white: mat(0xfafaf8, { roughness: .45 }), oak: mat(0xc9a06e, { roughness: .55 }),
     black: mat(0x15181d, { roughness: .4, metalness: .2 }), steel: mat(0xaab1bb, { roughness: .3, metalness: .8 }), grey: mat(0xe4e6e9, { roughness: .6 }), pot: mat(0xd9d4cc, { roughness: .85 }), potDark: mat(0x3a3d42, { roughness: .7 }),
@@ -491,8 +491,11 @@ export class HubApp {
   resetCamera(instant) { const h = this.home, D = this.homeDist(), p = new THREE.Vector3(h.target.x + D * Math.cos(h.el) * Math.sin(h.az), h.target.y + D * Math.sin(h.el), h.target.z + D * Math.cos(h.el) * Math.cos(h.az));
     this.follow = false; if (instant) { this.camera.position.copy(p); this.controls.target.copy(h.target); this.controls.update(); this.tween = null; } else this.tween = { t: 0, ft: this.controls.target.clone(), tt: h.target.clone(), fp: this.camera.position.clone(), tp: p }; }
   setFollow(on) { this.follow = !!on && !!this.sel; if (this.follow) { const a = this.sel; this.flyTo(new THREE.Vector3(a.pos.x, 1, a.pos.z), this.mob ? 12 : 9); } }
+  // vol vers un point de vue choisi (azimut, élévation), plus lent et plus doux que flyTo
+  flyView(target, dist, az, el, dur = 1.6) { const p = new THREE.Vector3(target.x + dist * Math.cos(el) * Math.sin(az), target.y + dist * Math.sin(el), target.z + dist * Math.cos(el) * Math.cos(az));
+    this.tween = { t: 0, dur, ft: this.controls.target.clone(), tt: target.clone(), fp: this.camera.position.clone(), tp: p }; }
   resize(w, h) { const a0 = this.camera.aspect; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); if (this.H && Math.abs(a0 - w / h) > .3 && !this.sel) this.resetCamera(true); }
-  render(dt) { if (this.tween) { const tw = this.tween; tw.t = Math.min(1, tw.t + dt / .9); const e = tw.t < .5 ? 4 * tw.t ** 3 : 1 - (-2 * tw.t + 2) ** 3 / 2; this.controls.target.lerpVectors(tw.ft, tw.tt, e); this.camera.position.lerpVectors(tw.fp, tw.tp, e); if (tw.t >= 1) this.tween = null; }
+  render(dt) { if (this.tween) { const tw = this.tween; tw.t = Math.min(1, tw.t + dt / (tw.dur || .9)); const e = tw.t < .5 ? 4 * tw.t ** 3 : 1 - (-2 * tw.t + 2) ** 3 / 2; this.controls.target.lerpVectors(tw.ft, tw.tt, e); this.camera.position.lerpVectors(tw.fp, tw.tp, e); if (tw.t >= 1) this.tween = null; }
     this.controls.update(); this.cutaway(dt); this.renderer.render(this.H.scene, this.camera); }
   cutaway(dt) { const cp = this.camera.position, el = Math.atan2(cp.y - this.controls.target.y, Math.hypot(cp.x - this.controls.target.x, cp.z - this.controls.target.z));
     for (const c of this.H.cut) { const dx = cp.x - c.mx, dz = cp.z - c.mz, d = Math.hypot(dx, dz) || 1, f = (dx * c.nx + dz * c.nz) / d;
@@ -574,7 +577,7 @@ const LAYOUTS = {
         F.sign(9.25, 1.0, 8.0, -90, 2.2, 1.1, (c, W, H) => { c.fillStyle = "#14294b"; c.fillRect(0, 0, W, H); T_(c, "Agence Keolis", W / 2, H * .3, H * .2, "#fff", 800); T_(c, "Lun – Sam · 8h30 – 18h30", W / 2, H * .55, H * .13, "#c9d6ff", 500); c.fillStyle = "#18c6b5"; c.fillRect(W * .12, H * .68, W * .76, H * .2); T_(c, "Le soir : Hub Eskale à côté →", W / 2, H * .82, H * .12, "#0b1b4d", 700); }, { back: M0.white });
         // ===== partie HUB ESKALE (droite) : sol bois, salle d'attente, travail, casiers, conducteurs =====
         F.floorPatch([[9.45, 0], [20, 0], [20, 9], ...arc(17, 9, 3, 0, 90, 8), [9.45, 12]], M0.wood);
-        F.beam(10.9, 8.2, -90, 4, { zone: 5 }, M0.teal); F.beam(12.4, 8.2, -90, 4, { zone: 5 }, M0.teal);
+        F.beam(10.9, 8.2, -90, 4, { zone: 5 }, M0.tealB); F.beam(12.4, 8.2, -90, 4, { zone: 5 }, M0.tealB);
         F.tv(9.56, 1.25, 6.2, 90, 1.5, .85, { zone: 5, at: [[-.4, 1.0], [.4, 1.0]] });
         F.sign(9.56, .9, 10.0, 90, 1.7, 1.2, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); T_(c, "eskale", W * .44, H * .34, H * .26, "#14294b", 800); c.fillStyle = "#18c6b5"; c.beginPath(); c.arc(W * .74, H * .3, H * .035, 0, 7); c.fill(); T_(c, "Hub d'attente · ouvert le soir", W / 2, H * .56, H * .1, "#4a5670", 600); c.fillStyle = "#14294b"; c.fillRect(W * .1, H * .68, W * .8, H * .2); T_(c, "Entrée avec votre titre", W / 2, H * .82, H * .11, "#fff", 700); }, { back: M0.white });
         F.sign(9.56, 1.1, 11.4, 90, .45, .45, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = "#d63a3f"; c.beginPath(); c.arc(W / 2, H * .42, W * .3, 0, 7); c.fill(); T_(c, "SOS", W / 2, H * .48, W * .17, "#fff", 800); T_(c, "alerte", W / 2, H * .92, W * .13, "#0b1b4d", 600); }, { back: M0.white });

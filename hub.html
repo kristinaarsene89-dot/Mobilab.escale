@@ -108,9 +108,15 @@ $("#home").onclick = () => { stopTour(); app.selectAgent(null); app.selectZone(n
 $("#top3").onclick = () => { const h = app.home; app.tween = { t: 0, ft: app.controls.target.clone(), tt: h.target.clone(), fp: app.camera.position.clone(), tp: h.target.clone().add(new THREE.Vector3(0.01, app.homeDist() * 1.05, app.homeDist() * .18)) }; };
 $("#ngt").onclick = () => { app.setNight(!app.night); $("#ngt").textContent = app.night ? "☀ Jour" : "🌙 Soir"; $("#ngt").classList.toggle("on", app.night); };
 let tour = null;
-function stopTour() { $("#info").classList.remove("tourc"); if (!tour) return; clearTimeout(tour.t); tour = null; $("#tour").innerHTML = '<span>▶ Visite<span class="lx"> guidée</span></span>'; $("#tour").classList.remove("on"); }
-function tourStep() { if (!tour) return; const Z = app.H.zones; if (tour.i >= Z.length) { stopTour(); app.selectZone(null, true); $("#info").classList.remove("show"); app.resetCamera(); sync(); return; }
-  const z = Z[tour.i]; app.selectZone(z, true); app.flyTo(new THREE.Vector3(z.cx, (z.y || 0) + .5, z.cz), Math.max(14, z.size * 3) * (app.camera.aspect < 1 ? 1.6 : 1)); $("#info").classList.add("tourc"); tour.i++; $("#tour").textContent = `■ Arrêter ${tour.i}/${Z.length}`; tour.t = setTimeout(tourStep, 5500); }
+function stopTour() { $("#info").classList.remove("tourc"); app.controls.autoRotate = false; if (!tour) return; clearTimeout(tour.t); clearTimeout(tour.r); tour = null; $("#tour").innerHTML = '<span>▶ Visite<span class="lx"> guidée</span></span>'; $("#tour").classList.remove("on"); }
+function tourStep() { if (!tour) return; const Z = app.H.zones; if (tour.i >= Z.length) { stopTour(); app.selectZone(null, true); $("#info").classList.remove("show"); app.resetCamera(); app.tween.dur = 1.8; sync(); return; }
+  const z = Z[tour.i], C = app.controls; C.autoRotate = false; app.selectZone(z, true); $("#info").classList.add("tourc");
+  // point de vue : depuis le centre du Hub vers l'espace (les murs du fond restent derrière les éléments), un peu tourné vers la vue d'ensemble
+  const F = app.H.D.floor, fx = F.reduce((a, q) => a + q[0], 0) / F.length, fz = F.reduce((a, q) => a + q[1], 0) / F.length; let dx = fx - z.cx, dz = fz - z.cz; const L = Math.hypot(dx, dz);
+  const ha = app.home.az; dx = (L > 1.5 ? dx / L : 0) + .55 * Math.sin(ha); dz = (L > 1.5 ? dz / L : 0) + .55 * Math.cos(ha);
+  const dist = Math.max(10.5, z.size * 2.3) * (app.camera.aspect < 1 ? 1.5 : 1);
+  app.flyView(new THREE.Vector3(z.cx, (z.y || 0) + .6, z.cz), dist, Math.atan2(dx, dz), .72);
+  tour.r = setTimeout(() => { if (!tour) return; C.autoRotateSpeed = (tour.i % 2 ? 1 : -1) * 1.8; C.autoRotate = true; }, 1700); tour.i++; $("#tour").textContent = `■ Arrêter ${tour.i}/${Z.length}`; tour.t = setTimeout(tourStep, 7000); }
 $("#tour").onclick = () => { if (tour) { stopTour(); return; } app.setFollow(false); app.selectAgent(null); tour = { i: 0 }; $("#tour").classList.add("on"); $("#tour").textContent = "■ Arrêter"; app.resetCamera(); tour.t = setTimeout(tourStep, 900); };
 app.controls.addEventListener("start", stopTour);
 $("#more").onclick = () => { const o = $("#opts"); o.hidden = !o.hidden; $("#more").classList.toggle("on", !o.hidden); $("#more").setAttribute("aria-expanded", String(!o.hidden)); };
